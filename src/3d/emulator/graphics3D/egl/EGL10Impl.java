@@ -27,111 +27,111 @@ public class EGL10Impl implements EGL10 {
 		return EGL10Impl.egl;
 	}
 
-	public boolean eglChooseConfig(final EGLDisplay eglDisplay, final int[] attrib_list, final EGLConfig[] configs, final int config_size, final int[] num_config) {
+	public boolean eglChooseConfig(final EGLDisplay eglDisplay, final int[] attributes, final EGLConfig[] configs, final int configSize, final int[] configCount) {
 		if (eglDisplay == null) {
 			throw new IllegalArgumentException("display == null");
 		}
-		if (configs != null && configs.length < config_size) {
+		if (configs != null && configs.length < configSize) {
 			throw new IllegalArgumentException("configs != null && configs.length < config_size");
 		}
-		if (!isAttributeListTerminated(attrib_list)) {
+		if (!isAttributeListTerminated(attributes)) {
 			throw new IllegalArgumentException("attrib_list not terminated with EGL.EGL_NONE");
 		}
-		if (num_config != null && num_config.length < 1) {
+		if (configCount != null && configCount.length < 1) {
 			throw new IllegalArgumentException("num_config != null && num_config.length < 1");
 		}
 		if (configs != null) {
 			configs[0] = EGLConfigImpl.getOrCreate(1);
 		}
-		if (num_config != null)
-			num_config[0] = EGLConfigImpl.copyConfigsAndGetCount(configs);
+		if (configCount != null)
+			configCount[0] = EGLConfigImpl.copyConfigsAndGetCount(configs);
 		return true;
 	}
 
-	public boolean eglCopyBuffers(final EGLDisplay eglDisplay, final EGLSurface eglSurface, final Object o) {
+	public boolean eglCopyBuffers(final EGLDisplay eglDisplay, final EGLSurface eglSurface, final Object nativePixmap) {
 		return false;
 	}
 
-	public EGLContext eglCreateContext(final EGLDisplay eglDisplay, final EGLConfig eglConfig, final EGLContext share_context, final int[] attrib_list) {
+	public EGLContext eglCreateContext(final EGLDisplay eglDisplay, final EGLConfig eglConfig, final EGLContext shareContext, final int[] attributes) {
 		if (eglDisplay == null) {
 			throw new IllegalArgumentException("display == null");
 		}
 		if (eglConfig == null) {
 			throw new IllegalArgumentException("config == null");
 		}
-		if (share_context == null) {
+		if (shareContext == null) {
 			throw new IllegalArgumentException("share_context == null");
 		}
-		if (!isAttributeListTerminated(attrib_list)) {
+		if (!isAttributeListTerminated(attributes)) {
 			throw new IllegalArgumentException("attrib_list not terminated with EGL.EGL_NONE");
 		}
 		return EGLContextImpl.getOrCreate(1);
 	}
 
-	public EGLSurface eglCreatePbufferSurface(final EGLDisplay eglDisplay, final EGLConfig eglConfig, final int[] array) {
+	public EGLSurface eglCreatePbufferSurface(final EGLDisplay eglDisplay, final EGLConfig eglConfig, final int[] attributes) {
 		if (eglDisplay == null) {
 			throw new IllegalArgumentException("display == null");
 		}
 		if (eglConfig == null) {
 			throw new IllegalArgumentException("config == null");
 		}
-		if (!isAttributeListTerminated(array)) {
+		if (!isAttributeListTerminated(attributes)) {
 			throw new IllegalArgumentException("attrib_list not terminated with EGL.EGL_NONE");
 		}
-		int n = 0;
-		int n2 = 0;
-		if (array != null) {
-			for (int i = 0; i < array.length; i += 2) {
-				if (array[i] == EGL10.EGL_WIDTH) {
-					n = array[i + 1];
-				} else if (array[i] == EGL10.EGL_HEIGHT) {
-					n2 = array[i + 1];
+		int width = 0;
+		int height = 0;
+		if (attributes != null) {
+			for (int i = 0; i < attributes.length; i += 2) {
+				if (attributes[i] == EGL10.EGL_WIDTH) {
+					width = attributes[i + 1];
+				} else if (attributes[i] == EGL10.EGL_HEIGHT) {
+					height = attributes[i + 1];
 				}
 			}
 		}
-		final EGLSurfaceImpl surface = EGLSurfaceImpl.getOrCreate(3, n, n2);
-		surface.setGraphics(Image.createImage(n, n2).getGraphics());
+		final EGLSurfaceImpl surface = EGLSurfaceImpl.getOrCreate(3, width, height);
+		surface.setGraphics(Image.createImage(width, height).getGraphics());
 		return surface;
 	}
 
-	public EGLSurface eglCreatePixmapSurface(final EGLDisplay eglDisplay, final EGLConfig eglConfig, final Object o, final int[] array) {
+	public EGLSurface eglCreatePixmapSurface(final EGLDisplay eglDisplay, final EGLConfig eglConfig, final Object pixmap, final int[] attributes) {
 		if (eglDisplay == null) {
 			throw new IllegalArgumentException("display == null");
 		}
 		if (eglConfig == null) {
 			throw new IllegalArgumentException("config == null");
 		}
-		if (!isAttributeListTerminated(array)) {
+		if (!isAttributeListTerminated(attributes)) {
 			throw new IllegalArgumentException("attrib_list not terminated with EGL.EGL_NONE");
 		}
-		if (o == null) {
+		if (pixmap == null) {
 			throw new IllegalArgumentException("pixmap == null");
 		}
-		if (!(o instanceof Graphics)) {
+		if (!(pixmap instanceof Graphics)) {
 			throw new IllegalArgumentException("pixmap is not a Graphics instance");
 		}
 		final Graphics graphics;
 		final EGLSurfaceImpl surface;
-		(surface = EGLSurfaceImpl.getOrCreate(2, (graphics = (Graphics) o).getImage().getWidth(), graphics.getImage().getHeight())).setGraphics(graphics);
+		(surface = EGLSurfaceImpl.getOrCreate(2, (graphics = (Graphics) pixmap).getImage().getWidth(), graphics.getImage().getHeight())).setGraphics(graphics);
 		return surface;
 	}
 
-	public EGLSurface eglCreateWindowSurface(final EGLDisplay eglDisplay, final EGLConfig eglConfig, final Object o, final int[] array) {
+	public EGLSurface eglCreateWindowSurface(final EGLDisplay eglDisplay, final EGLConfig eglConfig, final Object nativeWindow, final int[] attributes) {
 		if (eglDisplay == null) {
 			throw new IllegalArgumentException("display == null");
 		}
 		if (eglConfig == null) {
 			throw new IllegalArgumentException("config == null");
 		}
-		if (!isAttributeListTerminated(array)) {
+		if (!isAttributeListTerminated(attributes)) {
 			throw new IllegalArgumentException("attrib_list not terminated with EGL.EGL_NONE");
 		}
-		if (!(o instanceof Graphics)) {
+		if (!(nativeWindow instanceof Graphics)) {
 			throw new IllegalArgumentException("win is not a Canvas, GameCanvas, EGLCanvas, or Graphics");
 		}
 		final Graphics graphics;
 		final EGLSurfaceImpl surface;
-		(surface = EGLSurfaceImpl.getOrCreate(1, (graphics = (Graphics) o).getImage().getWidth(), graphics.getImage().getHeight())).setGraphics(graphics);
+		(surface = EGLSurfaceImpl.getOrCreate(1, (graphics = (Graphics) nativeWindow).getImage().getWidth(), graphics.getImage().getHeight())).setGraphics(graphics);
 		return surface;
 	}
 
@@ -143,21 +143,21 @@ public class EGL10Impl implements EGL10 {
 		return false;
 	}
 
-	public boolean eglGetConfigAttrib(final EGLDisplay eglDisplay, final EGLConfig eglConfig, final int n, final int[] array) {
+	public boolean eglGetConfigAttrib(final EGLDisplay eglDisplay, final EGLConfig eglConfig, final int attribute, final int[] value) {
 		return false;
 	}
 
-	public boolean eglGetConfigs(final EGLDisplay eglDisplay, final EGLConfig[] array, final int n, final int[] array2) {
+	public boolean eglGetConfigs(final EGLDisplay eglDisplay, final EGLConfig[] configs, final int configSize, final int[] configCount) {
 		if (eglDisplay == null) {
 			throw new IllegalArgumentException("display == null");
 		}
-		if (array != null && array.length < n) {
+		if (configs != null && configs.length < configSize) {
 			throw new IllegalArgumentException("configs != null && configs.length < config_size");
 		}
-		if (array2 != null && array2.length < 1) {
+		if (configCount != null && configCount.length < 1) {
 			throw new IllegalArgumentException("num_config != null && num_config.length < 1");
 		}
-		array2[0] = EGLConfigImpl.copyConfigsAndGetCount(array);
+		configCount[0] = EGLConfigImpl.copyConfigsAndGetCount(configs);
 		return true;
 	}
 
@@ -170,25 +170,25 @@ public class EGL10Impl implements EGL10 {
 	}
 
 	public EGLDisplay eglGetCurrentDisplay() {
-		final EGLContextImpl c;
-		if ((c = (EGLContextImpl) this.eglGetCurrentContext()) != EGL10.EGL_NO_CONTEXT) {
-			return c.getDisplay();
+		final EGLContextImpl currentContext;
+		if ((currentContext = (EGLContextImpl) this.eglGetCurrentContext()) != EGL10.EGL_NO_CONTEXT) {
+			return currentContext.getDisplay();
 		}
 		return EGL10.EGL_NO_DISPLAY;
 	}
 
-	public EGLSurface eglGetCurrentSurface(final int n) {
-		if (n != EGL10.EGL_READ && n != EGL10.EGL_DRAW) {
+	public EGLSurface eglGetCurrentSurface(final int readOrDraw) {
+		if (readOrDraw != EGL10.EGL_READ && readOrDraw != EGL10.EGL_DRAW) {
 			throw new IllegalArgumentException("readdraw not one of EGL.EGL_READ or EGL.EGL_DRAW");
 		}
-		final EGLContextImpl c;
-		if ((c = (EGLContextImpl) this.eglGetCurrentContext()) == EGL10.EGL_NO_CONTEXT) {
+		final EGLContextImpl currentContext;
+		if ((currentContext = (EGLContextImpl) this.eglGetCurrentContext()) == EGL10.EGL_NO_CONTEXT) {
 			return EGL10.EGL_NO_SURFACE;
 		}
-		if (n == EGL10.EGL_READ) {
-			return c.getReadSurface();
+		if (readOrDraw == EGL10.EGL_READ) {
+			return currentContext.getReadSurface();
 		}
-		return c.getDrawSurface();
+		return currentContext.getDrawSurface();
 	}
 
 	public EGLDisplay eglGetDisplay(final Object display) {
@@ -202,18 +202,18 @@ public class EGL10Impl implements EGL10 {
 		return 0;
 	}
 
-	public boolean eglInitialize(final EGLDisplay display, final int[] maj_min) {
+	public boolean eglInitialize(final EGLDisplay display, final int[] majorMinor) {
 		if (display == null) {
 			throw new IllegalArgumentException("display == null");
 		}
-		if (maj_min != null && maj_min.length < 2) {
+		if (majorMinor != null && majorMinor.length < 2) {
 			throw new IllegalArgumentException("major_minor != null && major_minor.length < 2");
 		}
 		EGLConfigImpl.getOrCreate(1);
 		EGLConfigImpl.getOrCreate(2);
 		EGLConfigImpl.getOrCreate(3);
-		if (maj_min != null) {
-			maj_min[maj_min[0] = 1] = 1;
+		if (majorMinor != null) {
+			majorMinor[majorMinor[0] = 1] = 1;
 		}
 		return true;
 	}
@@ -235,45 +235,45 @@ public class EGL10Impl implements EGL10 {
 		if (context == EGL10.EGL_NO_CONTEXT) {
 			final Object value;
 			if ((value = GL10Impl.threadToContext.get(currentThread)) != null) {
-				final EGLContextImpl c;
-				if ((c = (EGLContextImpl) value).shouldDestroyOnUnbind()) {
-					this.eglDestroyContext(c.getDisplay(), c);
+				final EGLContextImpl previousContext;
+				if ((previousContext = (EGLContextImpl) value).shouldDestroyOnUnbind()) {
+					this.eglDestroyContext(previousContext.getDisplay(), previousContext);
 				}
-				c.setDisplay(null);
-				c.setDrawSurface(null);
-				c.setReadSurface(null);
-				GL10Impl.contextToThread.remove(c);
-				GL10Impl.displayThread.remove(c);
-				GL10Impl.drawSurfaceThread.remove(c);
-				GL10Impl.readSurfaceThread.remove(c);
+				previousContext.setDisplay(null);
+				previousContext.setDrawSurface(null);
+				previousContext.setReadSurface(null);
+				GL10Impl.contextToThread.remove(previousContext);
+				GL10Impl.displayThread.remove(previousContext);
+				GL10Impl.drawSurfaceThread.remove(previousContext);
+				GL10Impl.readSurfaceThread.remove(previousContext);
 				GL10Impl.threadToContext.remove(currentThread);
 				EGL10Impl.g3d.releaseTarget();
 			}
 		} else {
-			final EGLContextImpl c2;
-			(c2 = (EGLContextImpl) context).setDisplay((EGLDisplayImpl) display);
-			c2.setDrawSurface((EGLSurfaceImpl) draw);
-			c2.setReadSurface((EGLSurfaceImpl) read);
-			GL10Impl.contextToThread.put(c2, currentThread);
-			GL10Impl.displayThread.put(c2, display);
-			GL10Impl.drawSurfaceThread.put(c2, draw);
-			GL10Impl.readSurfaceThread.put(c2, read);
+			final EGLContextImpl currentContext;
+			(currentContext = (EGLContextImpl) context).setDisplay((EGLDisplayImpl) display);
+			currentContext.setDrawSurface((EGLSurfaceImpl) draw);
+			currentContext.setReadSurface((EGLSurfaceImpl) read);
+			GL10Impl.contextToThread.put(currentContext, currentThread);
+			GL10Impl.displayThread.put(currentContext, display);
+			GL10Impl.drawSurfaceThread.put(currentContext, draw);
+			GL10Impl.readSurfaceThread.put(currentContext, read);
 			GL10Impl.threadToContext.put(currentThread, context);
-			EGL10Impl.g3d.bindTarget(c2.getDrawSurface().getGraphics(), true);
+			EGL10Impl.g3d.bindTarget(currentContext.getDrawSurface().getGraphics(), true);
 //			EGL10Impl.g3d.async(() -> GL11.glEnable(GL11.GL_CULL_FACE));
 		}
 		return true;
 	}
 
-	public boolean eglQueryContext(final EGLDisplay eglDisplay, final EGLContext eglContext, final int n, final int[] array) {
+	public boolean eglQueryContext(final EGLDisplay eglDisplay, final EGLContext eglContext, final int attribute, final int[] value) {
 		return true;
 	}
 
-	public String eglQueryString(final EGLDisplay eglDisplay, final int n) {
+	public String eglQueryString(final EGLDisplay eglDisplay, final int name) {
 		return null;
 	}
 
-	public boolean eglQuerySurface(final EGLDisplay eglDisplay, final EGLSurface eglSurface, final int n, final int[] array) {
+	public boolean eglQuerySurface(final EGLDisplay eglDisplay, final EGLSurface eglSurface, final int attribute, final int[] value) {
 		return true;
 	}
 
@@ -301,9 +301,9 @@ public class EGL10Impl implements EGL10 {
 		}
 	}
 
-	public boolean eglWaitNative(final int n, final Object o) {
+	public boolean eglWaitNative(final int engine, final Object nativeContext) {
 		try {
-			final Graphics graphics = (Graphics) o;
+			final Graphics graphics = (Graphics) nativeContext;
 			EGL10Impl.g3d.setViewport(graphics.getClipX(), graphics.getClipY(), graphics.getClipWidth(), graphics.getClipHeight());
 			final Background background;
 			(background = new Background()).setColor(GL10Impl.clearColorArgb);
@@ -330,12 +330,12 @@ public class EGL10Impl implements EGL10 {
 		}
 	}
 
-	static boolean isAttributeListTerminated(final int[] array) {
-		if (array == null) {
+	static boolean isAttributeListTerminated(final int[] attributes) {
+		if (attributes == null) {
 			return true;
 		}
-		for (int i = 0; i < array.length; i += 2) {
-			if (array[i] == EGL10.EGL_NONE) {
+		for (int i = 0; i < attributes.length; i += 2) {
+			if (attributes[i] == EGL10.EGL_NONE) {
 				return true;
 			}
 		}

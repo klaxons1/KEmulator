@@ -23,80 +23,80 @@ import static ru.woesss.j2me.micro3d.MathUtil.TO_FLOAT;
 
 public class RenderProxy {
 
-	static void getViewTrans(AffineTrans a, float[] out, int n) {
-		int offset = n * 12;
-		out[offset++] = a.m00 * TO_FLOAT;
-		out[offset++] = a.m10 * TO_FLOAT;
-		out[offset++] = a.m20 * TO_FLOAT;
-		out[offset++] = a.m01 * TO_FLOAT;
-		out[offset++] = a.m11 * TO_FLOAT;
-		out[offset++] = a.m21 * TO_FLOAT;
-		out[offset++] = a.m02 * TO_FLOAT;
-		out[offset++] = a.m12 * TO_FLOAT;
-		out[offset++] = a.m22 * TO_FLOAT;
-		out[offset++] = a.m03;
-		out[offset++] = a.m13;
-		out[offset  ] = a.m23;
+	static void getViewTrans(AffineTrans transform, float[] output, int matrixIndex) {
+		int offset = matrixIndex * 12;
+		output[offset++] = transform.m00 * TO_FLOAT;
+		output[offset++] = transform.m10 * TO_FLOAT;
+		output[offset++] = transform.m20 * TO_FLOAT;
+		output[offset++] = transform.m01 * TO_FLOAT;
+		output[offset++] = transform.m11 * TO_FLOAT;
+		output[offset++] = transform.m21 * TO_FLOAT;
+		output[offset++] = transform.m02 * TO_FLOAT;
+		output[offset++] = transform.m12 * TO_FLOAT;
+		output[offset++] = transform.m22 * TO_FLOAT;
+		output[offset++] = transform.m03;
+		output[offset++] = transform.m13;
+		output[offset  ] = transform.m23;
 	}
 
 	static void setTextureArray(Render render, Texture[] textures) {
 		if (textures != null) {
-			int len = textures.length;
-			if (len > 0) {
-				if (len > 16) {
-					len = 16;
+			int textureCount = textures.length;
+			if (textureCount > 0) {
+				if (textureCount > 16) {
+					textureCount = 16;
 				}
-				TextureImpl[] texArray = new TextureImpl[len];
-				for (int i = 0; i < len; i++) {
+				TextureImpl[] textureImplementations = new TextureImpl[textureCount];
+				for (int i = 0; i < textureCount; i++) {
 					Texture texture = textures[i];
 					if (texture == null) {
 						throw new NullPointerException();
 					}
-					texArray[i] = texture.impl;
+					textureImplementations[i] = texture.impl;
 				}
-				render.setTextureArray(texArray);
+				render.setTextureArray(textureImplementations);
 			}
 		}
 	}
 
 	static void setEffects(Render render, Effect3D effect) {
-		int attrs = render.getAttributes();
+		int attributes = render.getAttributes();
 		Light light = effect.light;
 		if (light != null) {
-			int ambIntencity = light.ambIntensity;
-			int dirIntensity = light.dirIntensity;
-			Vector3D dir = light.direction;
-			render.setLight(ambIntencity, dirIntensity, dir.x, dir.y, dir.z);
-			attrs |= Graphics3D.ENV_ATTR_LIGHTING;
+			int ambientIntensity = light.ambIntensity;
+			int directionalIntensity = light.dirIntensity;
+			Vector3D direction = light.direction;
+			render.setLight(ambientIntensity, directionalIntensity, direction.x, direction.y, direction.z);
+			attributes |= Graphics3D.ENV_ATTR_LIGHTING;
 		} else {
-			attrs &= ~Graphics3D.ENV_ATTR_LIGHTING;
+			attributes &= ~Graphics3D.ENV_ATTR_LIGHTING;
 		}
 
 		int shading = effect.shading;
 		if (shading == Effect3D.TOON_SHADING) {
-			attrs |= Graphics3D.ENV_ATTR_TOON_SHADING;
+			attributes |= Graphics3D.ENV_ATTR_TOON_SHADING;
 			render.setToonParam(effect.toonThreshold, effect.toonHigh, effect.toonLow);
 		} else {
-			attrs &= ~Graphics3D.ENV_ATTR_TOON_SHADING;
+			attributes &= ~Graphics3D.ENV_ATTR_TOON_SHADING;
 		}
 
 
-		boolean isBlend = effect.isTransparency;
-		if (isBlend) {
-			attrs |= Graphics3D.ENV_ATTR_SEMI_TRANSPARENT;
+		boolean transparencyEnabled = effect.isTransparency;
+		if (transparencyEnabled) {
+			attributes |= Graphics3D.ENV_ATTR_SEMI_TRANSPARENT;
 		} else {
-			attrs &= ~Graphics3D.ENV_ATTR_SEMI_TRANSPARENT;
+			attributes &= ~Graphics3D.ENV_ATTR_SEMI_TRANSPARENT;
 		}
 
 		Texture specular = effect.texture;
 		if (specular != null) {
-			attrs |= Graphics3D.ENV_ATTR_SPHERE_MAP;
+			attributes |= Graphics3D.ENV_ATTR_SPHERE_MAP;
 			render.setSphereTexture(specular.impl);
 		} else {
-			attrs &= ~Graphics3D.ENV_ATTR_SPHERE_MAP;
+			attributes &= ~Graphics3D.ENV_ATTR_SPHERE_MAP;
 		}
 
-		render.setAttribute(attrs);
+		render.setAttribute(attributes);
 	}
 
 	static void setProjection(Render render, FigureLayout layout) {

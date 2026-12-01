@@ -18,13 +18,13 @@ public final class EGLDisplayImpl extends EGLDisplay {
 		}
 	}
 
-	public static EGLDisplayImpl getOrCreate(final int n) {
+	public static EGLDisplayImpl getOrCreate(final int id) {
 		synchronized (EGLDisplayImpl.displaysById) {
-			final EGLDisplayImpl value;
-			if ((value = (EGLDisplayImpl) EGLDisplayImpl.displaysById.get(new Integer(n))) == null) {
-				return new EGLDisplayImpl(n);
+			final EGLDisplayImpl display;
+			if ((display = (EGLDisplayImpl) EGLDisplayImpl.displaysById.get(new Integer(id))) == null) {
+				return new EGLDisplayImpl(id);
 			}
-			return value;
+			return display;
 		}
 	}
 

@@ -614,21 +614,21 @@ public final class Emulator3D implements IGraphics3D {
 
 	private void setupCamera() {
 		if (CameraCache.camera != null) {
-			Transform tmpMat = new Transform();
+			Transform cameraMatrix = new Transform();
 
-			CameraCache.camera.getProjection(tmpMat);
-			tmpMat.transpose();
+			CameraCache.camera.getProjection(cameraMatrix);
+			cameraMatrix.transpose();
 			GL11.glMatrixMode(GL_PROJECTION);
-			GL11.glLoadMatrixf(memoryBuffers.getFloatBuffer(((Transform3D) tmpMat.getImpl()).m_matrix));
+			GL11.glLoadMatrixf(memoryBuffers.getFloatBuffer(((Transform3D) cameraMatrix.getImpl()).m_matrix));
 
-			tmpMat.set(CameraCache.invCam);
-			tmpMat.transpose();
+			cameraMatrix.set(CameraCache.invCam);
+			cameraMatrix.transpose();
 			GL11.glMatrixMode(GL_MODELVIEW);
-			GL11.glLoadMatrixf(memoryBuffers.getFloatBuffer(((Transform3D) tmpMat.getImpl()).m_matrix));
+			GL11.glLoadMatrixf(memoryBuffers.getFloatBuffer(((Transform3D) cameraMatrix.getImpl()).m_matrix));
 		}
 	}
 
-	private void setupLights(Vector lights, Vector lightMats, int scope) {
+	private void setupLights(Vector lights, Vector lightTransforms, int scope) {
 		for (int i = 0; i < MaxLights; ++i) {
 			GL11.glDisable(GL_LIGHT0 + i);
 		}
@@ -643,7 +643,7 @@ public final class Emulator3D implements IGraphics3D {
 		}
 
 		int usedLights = 0;
-		Transform tmpMat = new Transform();
+		Transform transposedLightTransform = new Transform();
 
 		for (int i = 0; i < lights.size() && usedLights < MaxLights; ++i) {
 			Light light = (Light) lights.get(i);
@@ -652,18 +652,18 @@ public final class Emulator3D implements IGraphics3D {
 				continue;
 			}
 
-			Transform lightMat = (Transform) lightMats.get(i);
+			Transform lightTransform = (Transform) lightTransforms.get(i);
 
-			if (lightMat != null) {
-				tmpMat.set(lightMat);
+			if (lightTransform != null) {
+				transposedLightTransform.set(lightTransform);
 			} else {
-				tmpMat.setIdentity();
+				transposedLightTransform.setIdentity();
 			}
-			tmpMat.transpose();
+			transposedLightTransform.transpose();
 
 			GL11.glPushMatrix();
 			GL11.glMatrixMode(GL_MODELVIEW);
-			GL11.glMultMatrixf(memoryBuffers.getFloatBuffer(((Transform3D) tmpMat.getImpl()).m_matrix));
+			GL11.glMultMatrixf(memoryBuffers.getFloatBuffer(((Transform3D) transposedLightTransform.getImpl()).m_matrix));
 
 			int lightId = GL_LIGHT0 + usedLights;
 			usedLights++;
@@ -681,14 +681,14 @@ public final class Emulator3D implements IGraphics3D {
 			GL11.glLightf(lightId, GL_SPOT_CUTOFF, 180.0F);
 			GL11.glLightf(lightId, GL_SPOT_EXPONENT, 0.0F);
 
-			float[] tmpLightPos;
+			float[] lightPosition;
 			if (light.getMode() == Light.DIRECTIONAL) {
-				tmpLightPos = LightsCache.POSITIVE_Z_AXIS; //light direction!
+				lightPosition = LightsCache.POSITIVE_Z_AXIS; //light direction!
 			} else {
-				tmpLightPos = LightsCache.LOCAL_ORIGIN;
+				lightPosition = LightsCache.LOCAL_ORIGIN;
 			}
 
-			GL11.glLightfv(lightId, GL_POSITION, memoryBuffers.getFloatBuffer(tmpLightPos));
+			GL11.glLightfv(lightId, GL_POSITION, memoryBuffers.getFloatBuffer(lightPosition));
 
 			G3DUtils.fillFloatColor(lightColor, light.getColor());
 			float lightIntensity = light.getIntensity();
@@ -723,52 +723,52 @@ public final class Emulator3D implements IGraphics3D {
 		}
 	}
 
-	public final void render(VertexBuffer vb, IndexBuffer ib, Appearance ap, Transform trans, int scope) {
+	public final void render(VertexBuffer vertexBuffer, IndexBuffer indexBuffer, Appearance appearance, Transform transform, int scope) {
 		sync(() -> {
-			renderVertex(vb, ib, ap, trans, scope, 1.0F);
+			renderVertex(vertexBuffer, indexBuffer, appearance, transform, scope, 1.0F);
 		});
 	}
 
-	private void renderVertex(VertexBuffer vb, IndexBuffer ib, Appearance ap, Transform trans, int scope, float alphaFactor) {
+	private void renderVertex(VertexBuffer vertexBuffer, IndexBuffer indexBuffer, Appearance appearance, Transform transform, int scope, float alphaFactor) {
 		if ((CameraCache.camera.getScope() & scope) != 0) {
 			setupViewport();
 			setupDepth();
 			setupCamera();
 			setupLights(LightsCache.m_lights, LightsCache.m_lightsTransform, scope);
 
-			if (trans != null) {
-				Transform tmpMat = new Transform();
-				tmpMat.set(trans);
-				tmpMat.transpose();
-				GL11.glMultMatrixf(memoryBuffers.getFloatBuffer(((Transform3D) tmpMat.getImpl()).m_matrix));
+			if (transform != null) {
+				Transform modelTransform = new Transform();
+				modelTransform.set(transform);
+				modelTransform.transpose();
+				GL11.glMultMatrixf(memoryBuffers.getFloatBuffer(((Transform3D) modelTransform.getImpl()).m_matrix));
 			}
 
-			setupAppearance(ap, false);
-			draw(vb, ib, ap, alphaFactor);
+			setupAppearance(appearance, false);
+			draw(vertexBuffer, indexBuffer, appearance, alphaFactor);
 		}
 	}
 
-	private void setupAppearance(Appearance ap, boolean spriteMode) {
+	private void setupAppearance(Appearance appearance, boolean spriteMode) {
 		if (!spriteMode) {
-			setupPolygonMode(ap.getPolygonMode());
+			setupPolygonMode(appearance.getPolygonMode());
 		}
 
-		setupCompositingMode(ap.getCompositingMode());
+		setupCompositingMode(appearance.getCompositingMode());
 		if (!spriteMode) {
-			setupMaterial(ap.getMaterial());
+			setupMaterial(appearance.getMaterial());
 		}
 
-		setupFog(ap.getFog());
+		setupFog(appearance.getFog());
 	}
 
-	private void setupPolygonMode(PolygonMode pm) {
-		if (pm == null) {
-			pm = new PolygonMode();
+	private void setupPolygonMode(PolygonMode polygonMode) {
+		if (polygonMode == null) {
+			polygonMode = new PolygonMode();
 		}
 
 		GL11.glPolygonMode(GL_FRONT_AND_BACK, AppSettings.xrayView ? GL_LINE : GL_FILL);
 
-		int culling = pm.getCulling();
+		int culling = polygonMode.getCulling();
 		if (culling == PolygonMode.CULL_NONE) {
 			GL11.glDisable(GL_CULL_FACE);
 		} else {
@@ -776,21 +776,21 @@ public final class Emulator3D implements IGraphics3D {
 			GL11.glCullFace(culling == PolygonMode.CULL_FRONT ? GL_FRONT : GL_BACK);
 		}
 
-		GL11.glShadeModel(pm.getShading() == PolygonMode.SHADE_FLAT ? GL_FLAT : GL_SMOOTH);
-		GL11.glFrontFace(pm.getWinding() == PolygonMode.WINDING_CW ? GL_CW : GL_CCW);
-		GL11.glLightModelf(GL_LIGHT_MODEL_TWO_SIDE, pm.isTwoSidedLightingEnabled() ? 1.0F : 0.0F);
-		GL11.glLightModelf(GL_LIGHT_MODEL_LOCAL_VIEWER, pm.isLocalCameraLightingEnabled() ? 1.0F : 0.0F);
+		GL11.glShadeModel(polygonMode.getShading() == PolygonMode.SHADE_FLAT ? GL_FLAT : GL_SMOOTH);
+		GL11.glFrontFace(polygonMode.getWinding() == PolygonMode.WINDING_CW ? GL_CW : GL_CCW);
+		GL11.glLightModelf(GL_LIGHT_MODEL_TWO_SIDE, polygonMode.isTwoSidedLightingEnabled() ? 1.0F : 0.0F);
+		GL11.glLightModelf(GL_LIGHT_MODEL_LOCAL_VIEWER, polygonMode.isLocalCameraLightingEnabled() ? 1.0F : 0.0F);
 		GL11.glLightModelfv(GL_LIGHT_MODEL_AMBIENT, memoryBuffers.getFloatBuffer(new float[] {0, 0, 0, 1}));
 
-		boolean persCorrect = pm.isPerspectiveCorrectionEnabled();
-		if (AppSettings.m3gForcePerspectiveCorrection) persCorrect = true;
+		boolean perspectiveCorrect = polygonMode.isPerspectiveCorrectionEnabled();
+		if (AppSettings.m3gForcePerspectiveCorrection) perspectiveCorrect = true;
 
-		GL11.glHint(GL_PERSPECTIVE_CORRECTION_HINT, persCorrect ? GL_NICEST : GL_FASTEST);
+		GL11.glHint(GL_PERSPECTIVE_CORRECTION_HINT, perspectiveCorrect ? GL_NICEST : GL_FASTEST);
 	}
 
-	private void setupCompositingMode(CompositingMode cm) {
-		if (cm == null) {
-			cm = new CompositingMode();
+	private void setupCompositingMode(CompositingMode compositingMode) {
+		if (compositingMode == null) {
+			compositingMode = new CompositingMode();
 		}
 
 		if (depthBufferEnabled) {
@@ -799,24 +799,24 @@ public final class Emulator3D implements IGraphics3D {
 			GL11.glDisable(GL_DEPTH_TEST);
 		}
 
-		GL11.glDepthMask(cm.isDepthWriteEnabled());
-		GL11.glDepthFunc(cm.isDepthTestEnabled() ? GL_LEQUAL : GL_ALWAYS);
-		GL11.glColorMask(cm.isColorWriteEnabled(), cm.isColorWriteEnabled(), cm.isColorWriteEnabled(), cm.isAlphaWriteEnabled());
+		GL11.glDepthMask(compositingMode.isDepthWriteEnabled());
+		GL11.glDepthFunc(compositingMode.isDepthTestEnabled() ? GL_LEQUAL : GL_ALWAYS);
+		GL11.glColorMask(compositingMode.isColorWriteEnabled(), compositingMode.isColorWriteEnabled(), compositingMode.isColorWriteEnabled(), compositingMode.isAlphaWriteEnabled());
 
-		GL11.glAlphaFunc(GL_GEQUAL, cm.getAlphaThreshold());
-		if (cm.getAlphaThreshold() == 0.0F) {
+		GL11.glAlphaFunc(GL_GEQUAL, compositingMode.getAlphaThreshold());
+		if (compositingMode.getAlphaThreshold() == 0.0F) {
 			GL11.glDisable(GL_ALPHA_TEST);
 		} else {
 			GL11.glEnable(GL_ALPHA_TEST);
 		}
 
-		if (cm.getBlending() == CompositingMode.REPLACE) {
+		if (compositingMode.getBlending() == CompositingMode.REPLACE) {
 			GL11.glDisable(GL_BLEND);
 		} else {
 			GL11.glEnable(GL_BLEND);
 		}
 
-		switch (cm.getBlending()) {
+		switch (compositingMode.getBlending()) {
 			case CompositingMode.ALPHA:
 				GL11.glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 				break;
@@ -836,34 +836,34 @@ public final class Emulator3D implements IGraphics3D {
 				break;
 		}
 
-		GL11.glPolygonOffset(cm.getDepthOffsetFactor(), cm.getDepthOffsetUnits());
-		if (cm.getDepthOffsetFactor() == 0.0F && cm.getDepthOffsetUnits() == 0.0F) {
+		GL11.glPolygonOffset(compositingMode.getDepthOffsetFactor(), compositingMode.getDepthOffsetUnits());
+		if (compositingMode.getDepthOffsetFactor() == 0.0F && compositingMode.getDepthOffsetUnits() == 0.0F) {
 			GL11.glDisable(AppSettings.xrayView ? GL_POLYGON_OFFSET_LINE : GL_POLYGON_OFFSET_FILL);
 		} else {
 			GL11.glEnable(AppSettings.xrayView ? GL_POLYGON_OFFSET_LINE : GL_POLYGON_OFFSET_FILL);
 		}
 	}
 
-	private void setupMaterial(Material mat) {
-		if (mat != null) {
+	private void setupMaterial(Material material) {
+		if (material != null) {
 			GL11.glEnable(GL_LIGHTING);
-			float[] tmpCol = new float[4];
+			float[] materialColor = new float[4];
 
-			G3DUtils.fillFloatColor(tmpCol, mat.getColor(Material.AMBIENT));
-			GL11.glMaterialfv(GL_FRONT_AND_BACK, GL_AMBIENT, memoryBuffers.getFloatBuffer(tmpCol));
+			G3DUtils.fillFloatColor(materialColor, material.getColor(Material.AMBIENT));
+			GL11.glMaterialfv(GL_FRONT_AND_BACK, GL_AMBIENT, memoryBuffers.getFloatBuffer(materialColor));
 
-			G3DUtils.fillFloatColor(tmpCol, mat.getColor(Material.DIFFUSE));
-			GL11.glMaterialfv(GL_FRONT_AND_BACK, GL_DIFFUSE, memoryBuffers.getFloatBuffer(tmpCol));
+			G3DUtils.fillFloatColor(materialColor, material.getColor(Material.DIFFUSE));
+			GL11.glMaterialfv(GL_FRONT_AND_BACK, GL_DIFFUSE, memoryBuffers.getFloatBuffer(materialColor));
 
-			G3DUtils.fillFloatColor(tmpCol, mat.getColor(Material.EMISSIVE));
-			GL11.glMaterialfv(GL_FRONT_AND_BACK, GL_EMISSION, memoryBuffers.getFloatBuffer(tmpCol));
+			G3DUtils.fillFloatColor(materialColor, material.getColor(Material.EMISSIVE));
+			GL11.glMaterialfv(GL_FRONT_AND_BACK, GL_EMISSION, memoryBuffers.getFloatBuffer(materialColor));
 
-			G3DUtils.fillFloatColor(tmpCol, mat.getColor(Material.SPECULAR));
-			GL11.glMaterialfv(GL_FRONT_AND_BACK, GL_SPECULAR, memoryBuffers.getFloatBuffer(tmpCol));
+			G3DUtils.fillFloatColor(materialColor, material.getColor(Material.SPECULAR));
+			GL11.glMaterialfv(GL_FRONT_AND_BACK, GL_SPECULAR, memoryBuffers.getFloatBuffer(materialColor));
 
-			GL11.glMaterialf(GL_FRONT_AND_BACK, GL_SHININESS, mat.getShininess());
+			GL11.glMaterialf(GL_FRONT_AND_BACK, GL_SHININESS, material.getShininess());
 
-			if (mat.isVertexColorTrackingEnabled()) {
+			if (material.isVertexColorTrackingEnabled()) {
 				GL11.glEnable(GL_COLOR_MATERIAL);
 				GL11.glColorMaterial(GL_FRONT_AND_BACK, GL_AMBIENT_AND_DIFFUSE);
 			} else {
@@ -893,30 +893,30 @@ public final class Emulator3D implements IGraphics3D {
 		}
 	}
 
-	private void draw(VertexBuffer vb, IndexBuffer indices, Appearance ap, float alphaFactor) {
+	private void draw(VertexBuffer vertexBuffer, IndexBuffer indices, Appearance appearance, float alphaFactor) {
 		if (exiting) return;
 		Profiler3D.LWJGL_drawCallCount++;
 
-		VertexArray colors = vb.getColors();
+		VertexArray colors = vertexBuffer.getColors();
 		if (colors == null) {
-			int col = vb.getDefaultColor();
-			GL11.glColor4ub((byte) (col >> 16 & 255), (byte) (col >> 8 & 255), (byte) (col & 255), (byte) ((col >> 24 & 255) * alphaFactor));
+			int defaultColor = vertexBuffer.getDefaultColor();
+			GL11.glColor4ub((byte) (defaultColor >> 16 & 255), (byte) (defaultColor >> 8 & 255), (byte) (defaultColor & 255), (byte) ((defaultColor >> 24 & 255) * alphaFactor));
 			GL11.glDisableClientState(GL_COLOR_ARRAY);
 		} else {
 			GL11.glEnableClientState(GL_COLOR_ARRAY);
 			if (colors.getComponentType() == 1) {
-				byte[] colorsBArr = colors.getByteValues();
+				byte[] colorBytes = colors.getByteValues();
 				GL11.glColorPointer(
 						alphaFactor == 1.0F ? colors.getComponentCount() : 4,
 						GL_UNSIGNED_BYTE,
 						0,
-						memoryBuffers.getColorBuffer(colorsBArr, alphaFactor, colors.getVertexCount())
+						memoryBuffers.getColorBuffer(colorBytes, alphaFactor, colors.getVertexCount())
 				);
 			}
 		}
 
-		VertexArray normals = vb.getNormals();
-		if (normals != null && ap.getMaterial() != null) {
+		VertexArray normals = vertexBuffer.getNormals();
+		if (normals != null && appearance.getMaterial() != null) {
 			GL11.glEnableClientState(GL_NORMAL_ARRAY);
 //			glEnable(GL_NORMALIZE);
 			if (normals.getComponentType() == 1) {
@@ -929,14 +929,14 @@ public final class Emulator3D implements IGraphics3D {
 		}
 
 		float[] scaleBias = new float[4];
-		VertexArray positions = vb.getPositions(scaleBias);
+		VertexArray positions = vertexBuffer.getPositions(scaleBias);
 		GL11.glEnableClientState(GL_VERTEX_ARRAY);
 		if (positions.getComponentType() == 1) {
-			byte[] posesBArr = positions.getByteValues();
-			GL11.glVertexPointer(positions.getComponentCount(), GL_SHORT, 0, memoryBuffers.getVertexBuffer(posesBArr));
+			byte[] positionBytes = positions.getByteValues();
+			GL11.glVertexPointer(positions.getComponentCount(), GL_SHORT, 0, memoryBuffers.getVertexBuffer(positionBytes));
 		} else {
-			short[] posesSArr = positions.getShortValues();
-			GL11.glVertexPointer(positions.getComponentCount(), GL_SHORT, 0, memoryBuffers.getVertexBuffer(posesSArr));
+			short[] positionShorts = positions.getShortValues();
+			GL11.glVertexPointer(positions.getComponentCount(), GL_SHORT, 0, memoryBuffers.getVertexBuffer(positionShorts));
 		}
 
 		GL11.glMatrixMode(GL_MODELVIEW);
@@ -946,37 +946,37 @@ public final class Emulator3D implements IGraphics3D {
 		TriangleStripArray triangleStripArray = (TriangleStripArray) indices;
 		int stripCount = triangleStripArray.getStripCount();
 
-		if (ap != null && !AppSettings.xrayView) {
+		if (appearance != null && !AppSettings.xrayView) {
 
 			for (int i = 0; i < NumTextureUnits; ++i) {
-				Texture2D texture2D = ap.getTexture(i);
+				Texture2D texture = appearance.getTexture(i);
 				scaleBias[3] = 0.0F;
-				VertexArray texCoords = vb.getTexCoords(i, scaleBias);
+				VertexArray textureCoordinates = vertexBuffer.getTexCoords(i, scaleBias);
 
-				if (texture2D == null || texCoords == null) continue;
+				if (texture == null || textureCoordinates == null) continue;
 
-				Image2D image2D = texture2D.getImage();
+				Image2D textureImage = texture.getImage();
 
 				if (!useGL11()) {
 					GL13.glActiveTexture(GL13.GL_TEXTURE0 + i);
 					GL13.glClientActiveTexture(GL13.GL_TEXTURE0 + i);
 				}
 
-				int id = image2D._getId();
+				int id = textureImage._getId();
 				if (id == 0) {
 					id = GL11.glGenTextures();
-					image2D._setId(id);
-					image2D._setLoaded(false);
+					textureImage._setId(id);
+					textureImage._setLoaded(false);
 					if (!usedGLTextures.contains(id))
 						usedGLTextures.add(id);
-					texturesTable.put(id, image2D);
+					texturesTable.put(id, textureImage);
 				}
 
 				GL11.glEnable(GL_TEXTURE_2D);
 				GL11.glBindTexture(GL_TEXTURE_2D, id);
 
 				int blendMode = 0;
-				switch (texture2D.getBlending()) {
+				switch (texture.getBlending()) {
 					case Texture2D.FUNC_ADD:
 						blendMode = GL_ADD;
 						break;
@@ -999,53 +999,53 @@ public final class Emulator3D implements IGraphics3D {
 				GL11.glTexEnvi(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, blendMode);
 
 				float[] blendColor = new float[4];
-				G3DUtils.fillFloatColor(blendColor, texture2D.getBlendColor());
+				G3DUtils.fillFloatColor(blendColor, texture.getBlendColor());
 				blendColor[3] = 1.0F;
 				GL11.glTexEnvfv(GL_TEXTURE_ENV, GL_TEXTURE_ENV_COLOR, memoryBuffers.getFloatBuffer(blendColor));
 
-				if (!image2D._isLoaded()) {
-					image2D._setLoaded(true);
+				if (!textureImage._isLoaded()) {
+					textureImage._setLoaded(true);
 
 					Profiler3D.LWJGL_glTexImage2DCount++;
 
-					short texFormat = GL_RGB;
-					switch (image2D.getFormat()) {
+					short textureFormat = GL_RGB;
+					switch (textureImage.getFormat()) {
 						case Image2D.ALPHA:
-							texFormat = GL_ALPHA;
+							textureFormat = GL_ALPHA;
 							break;
 						case Image2D.LUMINANCE:
-							texFormat = GL_LUMINANCE;
+							textureFormat = GL_LUMINANCE;
 							break;
 						case Image2D.LUMINANCE_ALPHA:
-							texFormat = GL_LUMINANCE_ALPHA;
+							textureFormat = GL_LUMINANCE_ALPHA;
 							break;
 						case Image2D.RGB:
-							texFormat = GL_RGB;
+							textureFormat = GL_RGB;
 							break;
 						case Image2D.RGBA:
-							texFormat = GL_RGBA;
+							textureFormat = GL_RGBA;
 					}
 
 					if (!useGL11() && capabilities.OpenGL14)
 						GL11.glTexParameteri(GL_TEXTURE_2D, GL14.GL_GENERATE_MIPMAP, GL_TRUE);
 
 					GL11.glTexImage2D(GL_TEXTURE_2D, 0,
-							texFormat, image2D.getWidth(), image2D.getHeight(), 0,
-							texFormat, GL_UNSIGNED_BYTE,
-							memoryBuffers.getImageBuffer(image2D._getImageData())
+							textureFormat, textureImage.getWidth(), textureImage.getHeight(), 0,
+							textureFormat, GL_UNSIGNED_BYTE,
+							memoryBuffers.getImageBuffer(textureImage._getImageData())
 //							image2D.getBuffer()
 					);
 				}
 
 				GL11.glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S,
-						texture2D.getWrappingS() == Texture2D.WRAP_CLAMP && !useGL11() ? GL_CLAMP_TO_EDGE : GL_REPEAT
+						texture.getWrappingS() == Texture2D.WRAP_CLAMP && !useGL11() ? GL_CLAMP_TO_EDGE : GL_REPEAT
 				);
 				GL11.glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T,
-						texture2D.getWrappingT() == Texture2D.WRAP_CLAMP && !useGL11() ? GL_CLAMP_TO_EDGE : GL_REPEAT
+						texture.getWrappingT() == Texture2D.WRAP_CLAMP && !useGL11() ? GL_CLAMP_TO_EDGE : GL_REPEAT
 				);
 
-				int levelFilter = texture2D.getLevelFilter();
-				int imageFilter = texture2D.getImageFilter();
+				int levelFilter = texture.getLevelFilter();
+				int imageFilter = texture.getImageFilter();
 
 				if (useGL11() || AppSettings.m3gMipmapping == AppSettings.MIP_OFF) {
 					levelFilter = Texture2D.FILTER_BASE_LEVEL;
@@ -1067,39 +1067,39 @@ public final class Emulator3D implements IGraphics3D {
 					imageFilter = Texture2D.FILTER_LINEAR;
 				}
 
-				int magFilter = 0, minFilter = 0;
+				int magnificationFilter = 0, minificationFilter = 0;
 
 				if (imageFilter == Texture2D.FILTER_NEAREST) {
-					minFilter = magFilter = GL_NEAREST;
+					minificationFilter = magnificationFilter = GL_NEAREST;
 
-					if (levelFilter == Texture2D.FILTER_NEAREST) minFilter = GL_NEAREST_MIPMAP_NEAREST;
-					else if (levelFilter == Texture2D.FILTER_LINEAR) minFilter = GL_NEAREST_MIPMAP_LINEAR;
+					if (levelFilter == Texture2D.FILTER_NEAREST) minificationFilter = GL_NEAREST_MIPMAP_NEAREST;
+					else if (levelFilter == Texture2D.FILTER_LINEAR) minificationFilter = GL_NEAREST_MIPMAP_LINEAR;
 				} else if (imageFilter == Texture2D.FILTER_LINEAR) {
-					minFilter = magFilter = GL_LINEAR;
+					minificationFilter = magnificationFilter = GL_LINEAR;
 
-					if (levelFilter == Texture2D.FILTER_NEAREST) minFilter = GL_LINEAR_MIPMAP_NEAREST;
-					else if (levelFilter == Texture2D.FILTER_LINEAR) minFilter = GL_LINEAR_MIPMAP_LINEAR;
+					if (levelFilter == Texture2D.FILTER_NEAREST) minificationFilter = GL_LINEAR_MIPMAP_NEAREST;
+					else if (levelFilter == Texture2D.FILTER_LINEAR) minificationFilter = GL_LINEAR_MIPMAP_LINEAR;
 				}
 
-				GL11.glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, minFilter);
-				GL11.glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, magFilter);
+				GL11.glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, minificationFilter);
+				GL11.glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, magnificationFilter);
 				GL11.glEnableClientState(GL_TEXTURE_COORD_ARRAY);
 
-				ShortBuffer texCoordBuffer;
-				if (texCoords.getComponentType() == 1) {
-					texCoordBuffer = memoryBuffers.getTexCoordBuffer(texCoords.getByteValues(), i);
+				ShortBuffer textureCoordinateBuffer;
+				if (textureCoordinates.getComponentType() == 1) {
+					textureCoordinateBuffer = memoryBuffers.getTexCoordBuffer(textureCoordinates.getByteValues(), i);
 				} else {
-					texCoordBuffer = memoryBuffers.getTexCoordBuffer(texCoords.getShortValues(), i);
+					textureCoordinateBuffer = memoryBuffers.getTexCoordBuffer(textureCoordinates.getShortValues(), i);
 				}
-				GL11.glTexCoordPointer(texCoords.getComponentCount(), GL_SHORT, 0, texCoordBuffer);
+				GL11.glTexCoordPointer(textureCoordinates.getComponentCount(), GL_SHORT, 0, textureCoordinateBuffer);
 
 
-				Transform tmpMat = new Transform();
-				texture2D.getCompositeTransform(tmpMat);
-				tmpMat.transpose();
+				Transform textureTransform = new Transform();
+				texture.getCompositeTransform(textureTransform);
+				textureTransform.transpose();
 
 				GL11.glMatrixMode(GL_TEXTURE);
-				GL11.glLoadMatrixf(memoryBuffers.getFloatBuffer(((Transform3D) tmpMat.getImpl()).m_matrix));
+				GL11.glLoadMatrixf(memoryBuffers.getFloatBuffer(((Transform3D) textureTransform.getImpl()).m_matrix));
 				GL11.glTranslatef(scaleBias[1], scaleBias[2], scaleBias[3]);
 				GL11.glScalef(scaleBias[0], scaleBias[0], scaleBias[0]);
 			}
@@ -1107,12 +1107,12 @@ public final class Emulator3D implements IGraphics3D {
 			GL11.glDrawElements(GL_TRIANGLE_STRIP, triangleStripArray.getBuffer());
 
 			for (int i = 0; i < NumTextureUnits; ++i) {
-				Texture2D tex = ap.getTexture(i);
+				Texture2D tex = appearance.getTexture(i);
 				if (tex == null) continue;
 
-				Image2D image2D = tex.getImage();
+				Image2D textureImage = tex.getImage();
 
-				if (image2D._getId() != 0) {
+				if (textureImage._getId() != 0) {
 					if (!useGL11()) {
 						GL13.glActiveTexture(GL13.GL_TEXTURE0 + i);
 						GL13.glClientActiveTexture(GL13.GL_TEXTURE0 + i);
@@ -1129,17 +1129,17 @@ public final class Emulator3D implements IGraphics3D {
 			}
 		}
 
-		int err = GL11.glGetError();
-		if (err != GL11.GL_NO_ERROR) {
-			Emulator.getEmulator().getLogStream().println("GL Error: " + err);
+		int error = GL11.glGetError();
+		if (error != GL11.GL_NO_ERROR) {
+			Emulator.getEmulator().getLogStream().println("GL Error: " + error);
 		}
 	}
 
 	public synchronized void render(World world) {
 		sync(() -> {
-			Transform camTrans = new Transform();
-			world.getActiveCamera().getTransformTo(world, camTrans);
-			CameraCache.setCamera(world.getActiveCamera(), camTrans);
+			Transform cameraTransform = new Transform();
+			world.getActiveCamera().getTransformTo(world, cameraTransform);
+			CameraCache.setCamera(world.getActiveCamera(), cameraTransform);
 
 			clearBackgound(world.getBackground());
 			LightsCache.addLightsFromWorld(world);
@@ -1160,19 +1160,19 @@ public final class Emulator3D implements IGraphics3D {
 		renderPipe.sortNodes(CameraCache.camera == null ? null : CameraCache.invCam);
 
 		for (int i = 0; i < renderPipe.getSize(); i++) {
-			RenderObject ro = renderPipe.getRenderObj(i);
+			RenderObject renderObject = renderPipe.getRenderObj(i);
 
-			if (ro.node instanceof Mesh) {
-				Mesh mesh = (Mesh) ro.node;
-				IndexBuffer indices = mesh.getIndexBuffer(ro.submeshIndex);
-				Appearance ap = mesh.getAppearance(ro.submeshIndex);
+			if (renderObject.node instanceof Mesh) {
+				Mesh mesh = (Mesh) renderObject.node;
+				IndexBuffer indices = mesh.getIndexBuffer(renderObject.submeshIndex);
+				Appearance appearance = mesh.getAppearance(renderObject.submeshIndex);
 
-				if (indices != null && ap != null) {
-					VertexBuffer vb = MeshMorph.getInstance().getMorphedVertexBuffer(mesh);
-					renderVertex(vb, indices, ap, ro.trans, mesh.getScope(), ro.alphaFactor);
+				if (indices != null && appearance != null) {
+					VertexBuffer vertexBuffer = MeshMorph.getInstance().getMorphedVertexBuffer(mesh);
+					renderVertex(vertexBuffer, indices, appearance, renderObject.trans, mesh.getScope(), renderObject.alphaFactor);
 				}
 			} else {
-				renderSprite((Sprite3D) ro.node, ro.trans, ro.alphaFactor);
+				renderSprite((Sprite3D) renderObject.node, renderObject.trans, renderObject.alphaFactor);
 			}
 		}
 
@@ -1427,8 +1427,8 @@ public final class Emulator3D implements IGraphics3D {
 		texturesTable.remove(id);
 	}
 
-	public void setFlipImage(boolean b) {
-		flipImage = b;
+	public void setFlipImage(boolean flip) {
+		flipImage = flip;
 	}
 
 	private void bindM3GThread(int w, int h, boolean forceWindow) throws Exception {

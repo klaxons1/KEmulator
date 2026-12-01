@@ -190,12 +190,12 @@ abstract class Program {
 			glUniform1i(glGetUniformLocation(id, "uSphereUnit"), 2);
 		}
 
-		void setColor(ByteBuffer rgb) {
-			rgb.rewind();
-			float r = (rgb.get() & 0xff) / 255.0f;
-			float g = (rgb.get() & 0xff) / 255.0f;
-			float b = (rgb.get() & 0xff) / 255.0f;
-			glVertexAttrib3f(aColorData, r, g, b);
+		void setColor(ByteBuffer colorBytes) {
+			colorBytes.rewind();
+			float red = (colorBytes.get() & 0xff) / 255.0f;
+			float green = (colorBytes.get() & 0xff) / 255.0f;
+			float blue = (colorBytes.get() & 0xff) / 255.0f;
+			glVertexAttrib3f(aColorData, red, green, blue);
 		}
 
 		void setToonShading(int attrs, int threshold, int high, int low) {
@@ -208,9 +208,9 @@ abstract class Program {
 			}
 		}
 
-		void bindMatrices(float[] mvp, float[] mv) {
-			glUniformMatrix4fv(uMatrix, false, mvp);
-			glUniformMatrix3fv(uNormalMatrix, false, mv);
+		void bindMatrices(float[] modelViewProjection, float[] modelView) {
+			glUniformMatrix4fv(uMatrix, false, modelViewProjection);
+			glUniformMatrix3fv(uNormalMatrix, false, modelView);
 		}
 
 		void setSphere(TextureImpl sphere) {
@@ -305,9 +305,9 @@ abstract class Program {
 			}
 		}
 
-		void bindMatrices(float[] mvp, float[] mv) {
-			glUniformMatrix4fv(uMatrix, false, mvp);
-			glUniformMatrix3fv(uNormalMatrix, false, mv);
+		void bindMatrices(float[] modelViewProjection, float[] modelView) {
+			glUniformMatrix4fv(uMatrix, false, modelViewProjection);
+			glUniformMatrix3fv(uNormalMatrix, false, modelView);
 		}
 
 		void setSphere(TextureImpl sphere) {

@@ -18,8 +18,8 @@ public final class GLConfiguration {
 		super();
 	}
 
-	public static int getStateParameterCount(final int n) {
-		switch (n) {
+	public static int getStateParameterCount(final int parameterName) {
+		switch (parameterName) {
 			case GL11.GL_POINT_SIZE:
 			case GL11.GL_LINE_WIDTH:
 			case GL10.GL_CULL_FACE:
@@ -142,7 +142,7 @@ public final class GLConfiguration {
 				return 16;
 			}
 			default: {
-				System.out.println("GLConfiguration: glGetNumParams called with pname=" + n);
+				System.out.println("GLConfiguration: glGetNumParams called with pname=" + parameterName);
 				return 0;
 			}
 		}
@@ -152,8 +152,8 @@ public final class GLConfiguration {
 		return 1;
 	}
 
-	public static int getLightParameterCount(final int n) {
-		switch (n) {
+	public static int getLightParameterCount(final int parameterName) {
+		switch (parameterName) {
 			case GL10.GL_SPOT_EXPONENT:
 			case GL10.GL_SPOT_CUTOFF:
 			case GL10.GL_CONSTANT_ATTENUATION:
@@ -172,14 +172,14 @@ public final class GLConfiguration {
 				return 4;
 			}
 			default: {
-				System.out.println("GLConfiguration: glLightNumParams called with pname=" + n);
+				System.out.println("GLConfiguration: glLightNumParams called with pname=" + parameterName);
 				return 0;
 			}
 		}
 	}
 
-	public static int getLightModelParameterCount(final int n) {
-		switch (n) {
+	public static int getLightModelParameterCount(final int parameterName) {
+		switch (parameterName) {
 			case GL10.GL_LIGHT_MODEL_AMBIENT: {
 				return 4;
 			}
@@ -187,14 +187,14 @@ public final class GLConfiguration {
 				return 1;
 			}
 			default: {
-				System.out.println("GLConfiguration: glLightModelNumParams called with pname=" + n);
+				System.out.println("GLConfiguration: glLightModelNumParams called with pname=" + parameterName);
 				return 0;
 			}
 		}
 	}
 
-	public static int getMaterialParameterCount(final int n) {
-		switch (n) {
+	public static int getMaterialParameterCount(final int parameterName) {
+		switch (parameterName) {
 			case GL10.GL_AMBIENT:
 			case GL10.GL_DIFFUSE:
 			case GL10.GL_SPECULAR:
@@ -205,21 +205,21 @@ public final class GLConfiguration {
 				return 1;
 			}
 			default: {
-				System.out.println("GLConfiguration: glMaterialNumParams called with pname=" + n);
+				System.out.println("GLConfiguration: glMaterialNumParams called with pname=" + parameterName);
 				return 0;
 			}
 		}
 	}
 
-	public static int getPointParameterCount(final int n) {
-		if (n == GL11.GL_POINT_DISTANCE_ATTENUATION) {
+	public static int getPointParameterCount(final int parameterName) {
+		if (parameterName == GL11.GL_POINT_DISTANCE_ATTENUATION) {
 			return 3;
 		}
 		return 1;
 	}
 
-	public static int getTexEnvParameterCount(final int n) {
-		switch (n) {
+	public static int getTexEnvParameterCount(final int parameterName) {
+		switch (parameterName) {
 			case GL10.GL_TEXTURE_ENV_MODE:
 			case GL11.GL_COMBINE_RGB:
 			case GL11.GL_COMBINE_ALPHA:
@@ -230,7 +230,7 @@ public final class GLConfiguration {
 				return 4;
 			}
 			default: {
-				System.out.println("GLConfiguration: glTexEnvNumParams called with pname=" + n);
+				System.out.println("GLConfiguration: glTexEnvNumParams called with pname=" + parameterName);
 				return 0;
 			}
 		}
@@ -240,8 +240,8 @@ public final class GLConfiguration {
 		return 1;
 	}
 
-	public static int getTexParameterCount(final int n) {
-		switch (n) {
+	public static int getTexParameterCount(final int parameterName) {
+		switch (parameterName) {
 			case GL10.GL_TEXTURE_MAG_FILTER:
 			case GL10.GL_TEXTURE_MIN_FILTER:
 			case GL10.GL_TEXTURE_WRAP_S:

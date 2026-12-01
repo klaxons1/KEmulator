@@ -1219,8 +1219,8 @@ public class Render {
 		return env.attrs;
 	}
 
-	public void setToonParam(int tress, int high, int low) {
-		env.toonThreshold = tress;
+	public void setToonParam(int threshold, int high, int low) {
+		env.toonThreshold = threshold;
 		env.toonHigh = high;
 		env.toonLow = low;
 	}
@@ -1330,11 +1330,11 @@ public class Render {
 		float ty = 2.0f * env.centerY / vh - 1.0f;
 		float tz = 0.0f;
 
-		float[] pm = env.projMatrix;
-		pm[0] =   sx; pm[4] = 0.0f; pm[ 8] = 0.0f; pm[12] =   tx;
-		pm[1] = 0.0f; pm[5] =   sy; pm[ 9] = 0.0f; pm[13] =   ty;
-		pm[2] = 0.0f; pm[6] = 0.0f; pm[10] =   sz; pm[14] =   tz;
-		pm[3] = 0.0f; pm[7] = 0.0f; pm[11] = 0.0f; pm[15] = 1.0f;
+		float[] projectionMatrix = env.projMatrix;
+		projectionMatrix[0] =   sx; projectionMatrix[4] = 0.0f; projectionMatrix[ 8] = 0.0f; projectionMatrix[12] =   tx;
+		projectionMatrix[1] = 0.0f; projectionMatrix[5] =   sy; projectionMatrix[ 9] = 0.0f; projectionMatrix[13] =   ty;
+		projectionMatrix[2] = 0.0f; projectionMatrix[6] = 0.0f; projectionMatrix[10] =   sz; projectionMatrix[14] =   tz;
+		projectionMatrix[3] = 0.0f; projectionMatrix[7] = 0.0f; projectionMatrix[11] = 0.0f; projectionMatrix[15] = 1.0f;
 	}
 
 	public void setOrthographicW(int w) {
@@ -1351,11 +1351,11 @@ public class Render {
 		float ty = 2.0f * env.centerY / vh - 1.0f;
 		float tz = 0.0f;
 
-		float[] pm = env.projMatrix;
-		pm[0] =   sx; pm[4] = 0.0f; pm[ 8] = 0.0f; pm[12] =   tx;
-		pm[1] = 0.0f; pm[5] =   sy; pm[ 9] = 0.0f; pm[13] =   ty;
-		pm[2] = 0.0f; pm[6] = 0.0f; pm[10] =   sz; pm[14] =   tz;
-		pm[3] = 0.0f; pm[7] = 0.0f; pm[11] = 0.0f; pm[15] = 1.0f;
+		float[] projectionMatrix = env.projMatrix;
+		projectionMatrix[0] =   sx; projectionMatrix[4] = 0.0f; projectionMatrix[ 8] = 0.0f; projectionMatrix[12] =   tx;
+		projectionMatrix[1] = 0.0f; projectionMatrix[5] =   sy; projectionMatrix[ 9] = 0.0f; projectionMatrix[13] =   ty;
+		projectionMatrix[2] = 0.0f; projectionMatrix[6] = 0.0f; projectionMatrix[10] =   sz; projectionMatrix[14] =   tz;
+		projectionMatrix[3] = 0.0f; projectionMatrix[7] = 0.0f; projectionMatrix[11] = 0.0f; projectionMatrix[15] = 1.0f;
 	}
 
 	public void setOrthographicWH(int w, int h) {
@@ -1370,11 +1370,11 @@ public class Render {
 		float ty = 2.0f * env.centerY / env.height - 1.0f;
 		float tz = 0.0f;
 
-		float[] pm = env.projMatrix;
-		pm[0] =   sx; pm[4] = 0.0f; pm[ 8] = 0.0f; pm[12] =   tx;
-		pm[1] = 0.0f; pm[5] =   sy; pm[ 9] = 0.0f; pm[13] =   ty;
-		pm[2] = 0.0f; pm[6] = 0.0f; pm[10] =   sz; pm[14] =   tz;
-		pm[3] = 0.0f; pm[7] = 0.0f; pm[11] = 0.0f; pm[15] = 1.0f;
+		float[] projectionMatrix = env.projMatrix;
+		projectionMatrix[0] =   sx; projectionMatrix[4] = 0.0f; projectionMatrix[ 8] = 0.0f; projectionMatrix[12] =   tx;
+		projectionMatrix[1] = 0.0f; projectionMatrix[5] =   sy; projectionMatrix[ 9] = 0.0f; projectionMatrix[13] =   ty;
+		projectionMatrix[2] = 0.0f; projectionMatrix[6] = 0.0f; projectionMatrix[10] =   sz; projectionMatrix[14] =   tz;
+		projectionMatrix[3] = 0.0f; projectionMatrix[7] = 0.0f; projectionMatrix[11] = 0.0f; projectionMatrix[15] = 1.0f;
 	}
 
 	public void setPerspectiveFov(int near, int far, int angle) {
@@ -1384,21 +1384,21 @@ public class Render {
 		angle = MathUtil.clamp(angle, 2, 2046);
 		env.projection = Graphics3D.COMMAND_PERSPECTIVE_FOV;
 		env.near = near;
-		float rd = 1.0f / (near - far);
+		float inverseDepthRange = 1.0f / (near - far);
 		float sx = 1.0f / (float) Math.tan(angle * MathUtil.TO_FLOAT * Math.PI);
 		float vw = env.width;
 		float vh = env.height;
 		float sy = sx * (vw / vh);
-		float sz = -(far + near) * rd;
+		float sz = -(far + near) * inverseDepthRange;
 		float tx = 2.0f * env.centerX / vw - 1.0f;
 		float ty = 2.0f * env.centerY / vh - 1.0f;
-		float tz = 2.0f * far * near * rd;
+		float tz = 2.0f * far * near * inverseDepthRange;
 
-		float[] pm = env.projMatrix;
-		pm[0] =   sx; pm[4] = 0.0f; pm[ 8] =   tx; pm[12] = 0.0f;
-		pm[1] = 0.0f; pm[5] =   sy; pm[ 9] =   ty; pm[13] = 0.0f;
-		pm[2] = 0.0f; pm[6] = 0.0f; pm[10] =   sz; pm[14] =   tz;
-		pm[3] = 0.0f; pm[7] = 0.0f; pm[11] = 1.0f; pm[15] = 0.0f;
+		float[] projectionMatrix = env.projMatrix;
+		projectionMatrix[0] =   sx; projectionMatrix[4] = 0.0f; projectionMatrix[ 8] =   tx; projectionMatrix[12] = 0.0f;
+		projectionMatrix[1] = 0.0f; projectionMatrix[5] =   sy; projectionMatrix[ 9] =   ty; projectionMatrix[13] = 0.0f;
+		projectionMatrix[2] = 0.0f; projectionMatrix[6] = 0.0f; projectionMatrix[10] =   sz; projectionMatrix[14] =   tz;
+		projectionMatrix[3] = 0.0f; projectionMatrix[7] = 0.0f; projectionMatrix[11] = 1.0f; projectionMatrix[15] = 0.0f;
 	}
 
 	public void setPerspectiveW(int near, int far, int w) {
@@ -1410,19 +1410,19 @@ public class Render {
 		float vw = env.width;
 		float vh = env.height;
 
-		float rd = 1.0f / (near - far);
+		float inverseDepthRange = 1.0f / (near - far);
 		float sx = 2.0f * near / (w * MathUtil.TO_FLOAT);
 		float sy = sx * (vw / vh);
-		float sz = -(near + far) * rd;
+		float sz = -(near + far) * inverseDepthRange;
 		float tx = 2.0f * env.centerX / vw - 1.0f;
 		float ty = 2.0f * env.centerY / vh - 1.0f;
-		float tz = 2.0f * far * near * rd;
+		float tz = 2.0f * far * near * inverseDepthRange;
 
-		float[] pm = env.projMatrix;
-		pm[0] =   sx; pm[4] = 0.0f; pm[ 8] =   tx; pm[12] = 0.0f;
-		pm[1] = 0.0f; pm[5] =   sy; pm[ 9] =   ty; pm[13] = 0.0f;
-		pm[2] = 0.0f; pm[6] = 0.0f; pm[10] =   sz; pm[14] =   tz;
-		pm[3] = 0.0f; pm[7] = 0.0f; pm[11] = 1.0f; pm[15] = 0.0f;
+		float[] projectionMatrix = env.projMatrix;
+		projectionMatrix[0] =   sx; projectionMatrix[4] = 0.0f; projectionMatrix[ 8] =   tx; projectionMatrix[12] = 0.0f;
+		projectionMatrix[1] = 0.0f; projectionMatrix[5] =   sy; projectionMatrix[ 9] =   ty; projectionMatrix[13] = 0.0f;
+		projectionMatrix[2] = 0.0f; projectionMatrix[6] = 0.0f; projectionMatrix[10] =   sz; projectionMatrix[14] =   tz;
+		projectionMatrix[3] = 0.0f; projectionMatrix[7] = 0.0f; projectionMatrix[11] = 1.0f; projectionMatrix[15] = 0.0f;
 	}
 
 	public void setPerspectiveWH(float near, float far, int w, int h) {
@@ -1434,35 +1434,35 @@ public class Render {
 		float width = w * MathUtil.TO_FLOAT;
 		float height = h * MathUtil.TO_FLOAT;
 
-		float rd = 1.0f / (near - far);
+		float inverseDepthRange = 1.0f / (near - far);
 		float sx = 2.0f * near / width;
 		float sy = 2.0f * near / height;
-		float sz = -(near + far) * rd;
+		float sz = -(near + far) * inverseDepthRange;
 		float tx = 2.0f * env.centerX / env.width - 1.0f;
 		float ty = 2.0f * env.centerY / env.height - 1.0f;
-		float tz = 2.0f * far * near * rd;
+		float tz = 2.0f * far * near * inverseDepthRange;
 
-		float[] pm = env.projMatrix;
-		pm[0] =   sx; pm[4] = 0.0f; pm[ 8] =   tx; pm[12] = 0.0f;
-		pm[1] = 0.0f; pm[5] =   sy; pm[ 9] =   ty; pm[13] = 0.0f;
-		pm[2] = 0.0f; pm[6] = 0.0f; pm[10] =   sz; pm[14] =   tz;
-		pm[3] = 0.0f; pm[7] = 0.0f; pm[11] = 1.0f; pm[15] = 0.0f;
+		float[] projectionMatrix = env.projMatrix;
+		projectionMatrix[0] =   sx; projectionMatrix[4] = 0.0f; projectionMatrix[ 8] =   tx; projectionMatrix[12] = 0.0f;
+		projectionMatrix[1] = 0.0f; projectionMatrix[5] =   sy; projectionMatrix[ 9] =   ty; projectionMatrix[13] = 0.0f;
+		projectionMatrix[2] = 0.0f; projectionMatrix[6] = 0.0f; projectionMatrix[10] =   sz; projectionMatrix[14] =   tz;
+		projectionMatrix[3] = 0.0f; projectionMatrix[7] = 0.0f; projectionMatrix[11] = 1.0f; projectionMatrix[15] = 0.0f;
 	}
 
 	public void setViewTransArray(float[] matrices) {
 		env.matrices = matrices;
 	}
 
-	private void selectAffineTrans(int n) {
+	private void selectAffineTrans(int matrixIndex) {
 		float[] matrices = env.matrices;
-		if (matrices != null && matrices.length >= (n + 1) * 12) {
-			System.arraycopy(matrices, n * 12, env.viewMatrix, 0, 12);
+		if (matrices != null && matrices.length >= (matrixIndex + 1) * 12) {
+			System.arraycopy(matrices, matrixIndex * 12, env.viewMatrix, 0, 12);
 		}
 	}
 
-	public void setCenter(int cx, int cy) {
-		env.centerX = cx;
-		env.centerY = cy;
+	public void setCenter(int centerX, int centerY) {
+		env.centerX = centerX;
+		env.centerY = centerY;
 	}
 
 	public void setClearColor(int color) {

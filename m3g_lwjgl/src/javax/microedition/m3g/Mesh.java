@@ -63,13 +63,13 @@ public class Mesh extends Node {
 		return clone;
 	}
 
-	public void setAppearance(int index, Appearance ap) {
+	public void setAppearance(int index, Appearance appearance) {
 		if (index < 0 || index >= submeshes.length) {
 			throw new IndexOutOfBoundsException();
 		}
 
 		removeReference(appearances[index]);
-		appearances[index] = ap;
+		appearances[index] = appearance;
 		addReference(appearances[index]);
 	}
 
@@ -101,11 +101,11 @@ public class Mesh extends Node {
 		return this.rayIntersect(scope, ray, ri, transform, this.vertices);
 	}
 
-	protected boolean rayIntersect(int scope, float[] ray, RayIntersection ri, Transform transform, VertexBuffer vb) {
+	protected boolean rayIntersect(int scope, float[] ray, RayIntersection intersection, Transform transform, VertexBuffer vertexBuffer) {
 		if ((scope & getScope()) == 0) return false;
 
-		if (vb != null && this.appearances != null && this.submeshes != null) {
-			if (vb.getPositions((float[]) null) == null) {
+		if (vertexBuffer != null && this.appearances != null && this.submeshes != null) {
+			if (vertexBuffer.getPositions((float[]) null) == null) {
 				throw new IllegalStateException("No vertex positions");
 			} else {
 				boolean hit = false;
@@ -158,7 +158,7 @@ public class Mesh extends Node {
 						TriangleStripArray tsa = (TriangleStripArray) this.submeshes[submesh];
 
 						for (int i = 0; tsa.getIndices(i, triIndices); i++) {
-							int vtxCount = vb.getVertexCount();
+							int vtxCount = vertexBuffer.getVertexCount();
 
 							if (triIndices[0] >= vtxCount || triIndices[1] >= vtxCount || triIndices[2] >= vtxCount) {
 								throw new IllegalStateException("Index overflow: (" + triIndices[0] + ", " + triIndices[1] + ", " + triIndices[2] + ") >=" + vtxCount);
@@ -168,14 +168,14 @@ public class Mesh extends Node {
 								throw new IllegalStateException("Index underflow");
 							}
 
-							vb.getVertex(triIndices[0], vtxA);
-							vb.getVertex(triIndices[1], vtxB);
-							vb.getVertex(triIndices[2], vtxC);
+							vertexBuffer.getVertex(triIndices[0], vtxA);
+							vertexBuffer.getVertex(triIndices[1], vtxB);
+							vertexBuffer.getVertex(triIndices[2], vtxC);
 
-							if (G3DUtils.intersectTriangle(rayOrigin, rayDirection, vtxA, vtxB, vtxC, hitInfo, triIndices[3] ^ cullMode) && ri.testDistance(hitInfo.x)) {
-								if (vb.getNormalVertex(triIndices[0], vtxA)) {
-									vb.getNormalVertex(triIndices[1], vtxB);
-									vb.getNormalVertex(triIndices[2], vtxC);
+							if (G3DUtils.intersectTriangle(rayOrigin, rayDirection, vtxA, vtxB, vtxC, hitInfo, triIndices[3] ^ cullMode) && intersection.testDistance(hitInfo.x)) {
+								if (vertexBuffer.getNormalVertex(triIndices[0], vtxA)) {
+									vertexBuffer.getNormalVertex(triIndices[1], vtxB);
+									vertexBuffer.getNormalVertex(triIndices[2], vtxC);
 
 									normal = new float[3];
 
@@ -188,9 +188,9 @@ public class Mesh extends Node {
 									int targetIndex;
 									float targetValue;
 									float[] targetArray;
-									if (vb.getTexVertex(triIndices[0], unit, vtxA)) {
-										vb.getTexVertex(triIndices[1], unit, vtxB);
-										vb.getTexVertex(triIndices[2], unit, vtxC);
+									if (vertexBuffer.getTexVertex(triIndices[0], unit, vtxA)) {
+										vertexBuffer.getTexVertex(triIndices[1], unit, vtxB);
+										vertexBuffer.getTexVertex(triIndices[2], unit, vtxC);
 										texCoord.x = vtxA.x * (1.0F - (hitInfo.y + hitInfo.z)) + vtxB.x * hitInfo.y + vtxC.x * hitInfo.z;
 										texCoord.y = vtxA.y * (1.0F - (hitInfo.y + hitInfo.z)) + vtxB.y * hitInfo.y + vtxC.y * hitInfo.z;
 										texCoord.z = 0.0F;
@@ -215,7 +215,7 @@ public class Mesh extends Node {
 									targetArray[targetIndex] = targetValue;
 								}
 
-								if (ri.endPick(hitInfo.x, texT, texS, submesh, this, normal)) {
+								if (intersection.endPick(hitInfo.x, texT, texS, submesh, this, normal)) {
 									hit = true;
 								}
 							}

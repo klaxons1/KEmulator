@@ -15,7 +15,7 @@ public final class EGLContextImpl extends EGLContext {
 	private EGLSurfaceImpl readSurface;
 	private boolean destroyOnUnbind;
 
-	private EGLContextImpl(final int n) {
+	private EGLContextImpl(final int id) {
 		super();
 		this.gl = null;
 		this.display = null;
@@ -23,7 +23,7 @@ public final class EGLContextImpl extends EGLContext {
 		this.readSurface = null;
 		this.destroyOnUnbind = false;
 		synchronized (EGLContextImpl.contextsById) {
-			EGLContextImpl.contextsById.put(new Integer(n), this);
+			EGLContextImpl.contextsById.put(new Integer(id), this);
 		}
 	}
 
@@ -55,13 +55,13 @@ public final class EGLContextImpl extends EGLContext {
 		return this.destroyOnUnbind;
 	}
 
-	public static EGLContextImpl getOrCreate(final int n) {
+	public static EGLContextImpl getOrCreate(final int id) {
 		synchronized (EGLContextImpl.contextsById) {
-			final EGLContextImpl value;
-			if ((value = (EGLContextImpl) EGLContextImpl.contextsById.get(new Integer(n))) == null) {
-				return new EGLContextImpl(n);
+			final EGLContextImpl context;
+			if ((context = (EGLContextImpl) EGLContextImpl.contextsById.get(new Integer(id))) == null) {
+				return new EGLContextImpl(id);
 			}
-			return value;
+			return context;
 		}
 	}
 

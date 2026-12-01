@@ -23,15 +23,15 @@ public final class RenderObject {
 
 		if (node instanceof Mesh) {
 			float[] scaleBias = new float[4];
-			VertexBuffer vb = ((Mesh) node).getVertexBuffer();
-			if (vb != null && vb.getPositions(scaleBias) != null) {
+			VertexBuffer vertexBuffer = ((Mesh) node).getVertexBuffer();
+			if (vertexBuffer != null && vertexBuffer.getPositions(scaleBias) != null) {
 				refX = scaleBias[1];
 				refY = scaleBias[2];
 				refZ = scaleBias[3];
 			}
 		}
 
-		Appearance ap;
+		Appearance appearance;
 		if (node instanceof Sprite3D) {
 			sortKey = getSortKey(((Sprite3D) node).getAppearance());
 		} else {
@@ -41,24 +41,24 @@ public final class RenderObject {
 		alphaFactor = renderPipe.getEffectiveAlphaFactor(node);
 	}
 
-	public void computeDepth(Transform invCamera) {
-		Transform3D model = (Transform3D) trans.getImpl();
-		float[] m = model.m_matrix;
-		float wx = m[0] * refX + m[1] * refY + m[2] * refZ + m[3];
-		float wy = m[4] * refX + m[5] * refY + m[6] * refZ + m[7];
-		float wz = m[8] * refX + m[9] * refY + m[10] * refZ + m[11];
+	public void computeDepth(Transform inverseCamera) {
+		Transform3D modelTransform = (Transform3D) trans.getImpl();
+		float[] modelMatrix = modelTransform.m_matrix;
+		float worldX = modelMatrix[0] * refX + modelMatrix[1] * refY + modelMatrix[2] * refZ + modelMatrix[3];
+		float worldY = modelMatrix[4] * refX + modelMatrix[5] * refY + modelMatrix[6] * refZ + modelMatrix[7];
+		float worldZ = modelMatrix[8] * refX + modelMatrix[9] * refY + modelMatrix[10] * refZ + modelMatrix[11];
 
-		Transform3D cam = (Transform3D) invCamera.getImpl();
-		float[] c = cam.m_matrix;
+		Transform3D cameraTransform = (Transform3D) inverseCamera.getImpl();
+		float[] cameraMatrix = cameraTransform.m_matrix;
 		// Eye-space Z is negative in front of the camera; negate so larger is farther.
-		float value = -(c[8] * wx + c[9] * wy + c[10] * wz + c[11]);
-		depth = value == 0.0F ? 0.0F : value;
+		float cameraDepth = -(cameraMatrix[8] * worldX + cameraMatrix[9] * worldY + cameraMatrix[10] * worldZ + cameraMatrix[11]);
+		depth = cameraDepth == 0.0F ? 0.0F : cameraDepth;
 	}
 
-	private int getSortKey(Appearance ap) {
-		int sortKey = ap.getLayer() * 2;
+	private int getSortKey(Appearance appearance) {
+		int sortKey = appearance.getLayer() * 2;
 
-		if (ap.getCompositingMode() != null && ap.getCompositingMode().getBlending() != CompositingMode.REPLACE) {
+		if (appearance.getCompositingMode() != null && appearance.getCompositingMode().getBlending() != CompositingMode.REPLACE) {
 			sortKey++;
 		}
 

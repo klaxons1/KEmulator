@@ -30,73 +30,73 @@ public class GL10Impl implements GL10, GL10Ext {
 
 	protected Object temp;
 
-	public synchronized void glActiveTexture(final int n) {
-		EGL10Impl.g3d.async(() -> GL13.glActiveTexture(n));
+	public synchronized void glActiveTexture(final int texture) {
+		EGL10Impl.g3d.async(() -> GL13.glActiveTexture(texture));
 	}
 
-	public synchronized void glAlphaFunc(final int n, final float n2) {
-		EGL10Impl.g3d.async(() -> GL11.glAlphaFunc(n, n2));
+	public synchronized void glAlphaFunc(final int func, final float reference) {
+		EGL10Impl.g3d.async(() -> GL11.glAlphaFunc(func, reference));
 	}
 
-	public synchronized void glAlphaFuncx(final int n, final int n2) {
-		EGL10Impl.g3d.async(() -> GL11.glAlphaFunc(n, n2 / 65536.0f));
+	public synchronized void glAlphaFuncx(final int func, final int reference) {
+		EGL10Impl.g3d.async(() -> GL11.glAlphaFunc(func, reference / 65536.0f));
 	}
 
-	public synchronized void glBindTexture(final int n, final int n2) {
-		EGL10Impl.g3d.async(() -> GL11.glBindTexture(n, n2));
+	public synchronized void glBindTexture(final int target, final int texture) {
+		EGL10Impl.g3d.async(() -> GL11.glBindTexture(target, texture));
 	}
 
-	public synchronized void glBlendFunc(final int n, final int n2) {
-		EGL10Impl.g3d.async(() -> GL11.glBlendFunc(n, n2));
+	public synchronized void glBlendFunc(final int sourceFactor, final int destinationFactor) {
+		EGL10Impl.g3d.async(() -> GL11.glBlendFunc(sourceFactor, destinationFactor));
 	}
 
-	public synchronized void glClear(final int n) {
-		EGL10Impl.g3d.sync(() -> GL11.glClear(n));
+	public synchronized void glClear(final int mask) {
+		EGL10Impl.g3d.sync(() -> GL11.glClear(mask));
 	}
 
-	public synchronized void glClearColor(final float n, final float n2, final float n3, final float n4) {
-		GL10Impl.clearColorArgb = ((int) (n4 * 255.0f) << 24) + ((int) (n * 255.0f) << 16) + ((int) (n2 * 255.0f) << 8) + (int) (n3 * 255.0f);
-		EGL10Impl.g3d.async(() -> GL11.glClearColor(n, n2, n3, n4));
+	public synchronized void glClearColor(final float red, final float green, final float blue, final float alpha) {
+		GL10Impl.clearColorArgb = ((int) (alpha * 255.0f) << 24) + ((int) (red * 255.0f) << 16) + ((int) (green * 255.0f) << 8) + (int) (blue * 255.0f);
+		EGL10Impl.g3d.async(() -> GL11.glClearColor(red, green, blue, alpha));
 	}
 
-	public synchronized void glClearColorx(final int n, final int n2, final int n3, final int n4) {
-		EGL10Impl.g3d.async(() -> this.glClearColor(n / 65536.0f, n2 / 65536.0f, n3 / 65536.0f, n4 / 65536.0f));
+	public synchronized void glClearColorx(final int red, final int green, final int blue, final int alpha) {
+		EGL10Impl.g3d.async(() -> this.glClearColor(red / 65536.0f, green / 65536.0f, blue / 65536.0f, alpha / 65536.0f));
 	}
 
-	public synchronized void glClearDepthf(final float n) {
-		EGL10Impl.g3d.async(() -> GL11.glClearDepth((double) n));
+	public synchronized void glClearDepthf(final float depth) {
+		EGL10Impl.g3d.async(() -> GL11.glClearDepth((double) depth));
 	}
 
-	public synchronized void glClearDepthx(final int n) {
-		EGL10Impl.g3d.async(() -> GL11.glClearDepth((double) (n / 65536.0f)));
+	public synchronized void glClearDepthx(final int depth) {
+		EGL10Impl.g3d.async(() -> GL11.glClearDepth((double) (depth / 65536.0f)));
 	}
 
-	public synchronized void glClearStencil(final int n) {
-		EGL10Impl.g3d.async(() -> GL11.glClearStencil(n));
+	public synchronized void glClearStencil(final int stencil) {
+		EGL10Impl.g3d.async(() -> GL11.glClearStencil(stencil));
 	}
 
-	public synchronized void glClientActiveTexture(final int n) {
-		EGL10Impl.g3d.async(() -> GL13.glClientActiveTexture(n));
+	public synchronized void glClientActiveTexture(final int texture) {
+		EGL10Impl.g3d.async(() -> GL13.glClientActiveTexture(texture));
 	}
 
-	public synchronized void glColor4f(final float n, final float n2, final float n3, final float n4) {
-		EGL10Impl.g3d.async(() -> GL11.glColor4f(n, n2, n3, n4));
+	public synchronized void glColor4f(final float red, final float green, final float blue, final float alpha) {
+		EGL10Impl.g3d.async(() -> GL11.glColor4f(red, green, blue, alpha));
 	}
 
-	public synchronized void glColor4x(final int n, final int n2, final int n3, final int n4) {
-		EGL10Impl.g3d.async(() -> this.glColor4f(n / 65536.0f, n2 / 65536.0f, n3 / 65536.0f, n4 / 65536.0f));
+	public synchronized void glColor4x(final int red, final int green, final int blue, final int alpha) {
+		EGL10Impl.g3d.async(() -> this.glColor4f(red / 65536.0f, green / 65536.0f, blue / 65536.0f, alpha / 65536.0f));
 	}
 
-	public synchronized void glColor4ub(final byte b, final byte b2, final byte b3, final byte b4) {
-		EGL10Impl.g3d.async(() -> GL11.glColor4ub(b, b2, b3, b4));
+	public synchronized void glColor4ub(final byte red, final byte green, final byte blue, final byte alpha) {
+		EGL10Impl.g3d.async(() -> GL11.glColor4ub(red, green, blue, alpha));
 	}
 
-	public synchronized void glColorMask(final boolean b, final boolean b2, final boolean b3, final boolean b4) {
-		EGL10Impl.g3d.async(() -> GL11.glColorMask(b, b2, b3, b4));
+	public synchronized void glColorMask(final boolean red, final boolean green, final boolean blue, final boolean alpha) {
+		EGL10Impl.g3d.async(() -> GL11.glColorMask(red, green, blue, alpha));
 	}
 
-	public synchronized void glColorPointer(final int n, final int n2, final int n3, final Buffer buffer) {
-		EGL10Impl.g3d.sync(() -> GL11.glColorPointer(n, n2, n3, MemoryUtil.memAddress(buffer)));
+	public synchronized void glColorPointer(final int size, final int type, final int stride, final Buffer buffer) {
+		EGL10Impl.g3d.sync(() -> GL11.glColorPointer(size, type, stride, MemoryUtil.memAddress(buffer)));
 	}
 
 	private boolean isPaletteFormat(int format) {
@@ -117,90 +117,90 @@ public class GL10Impl implements GL10, GL10Ext {
 		}
 	}
 
-	public synchronized void glCompressedTexImage2D(int target, int level, int internalformat, int width, int height, int border, int n7, Buffer data) {
+	public synchronized void glCompressedTexImage2D(int target, int level, int internalformat, int width, int height, int border, int imageSize, Buffer data) {
 		if (isPaletteFormat(internalformat)) {
 			ByteBuffer newData = PaletteTextureDecoder.decode(internalformat, (ByteBuffer) data, width, height);
 			glTexImage2D(target, level, GL_RGBA, width, height, border, GL_RGBA, GL_UNSIGNED_BYTE, newData);
 		} else {
-			EGL10Impl.g3d.sync(() -> GL13.glCompressedTexImage2D(target, level, internalformat, width, height, border, n7, MemoryUtil.memAddress(data)));
+			EGL10Impl.g3d.sync(() -> GL13.glCompressedTexImage2D(target, level, internalformat, width, height, border, imageSize, MemoryUtil.memAddress(data)));
 		}
 	}
 
-	public synchronized void glCompressedTexSubImage2D(final int n, final int n2, final int n3, final int n4, final int n5, final int n6, final int n7, final int n8, final Buffer buffer) {
-		EGL10Impl.g3d.sync(() -> GL13.glCompressedTexSubImage2D(n, n2, n3, n4, n5, n6, n7, n8, MemoryUtil.memAddress(buffer)));
+	public synchronized void glCompressedTexSubImage2D(final int target, final int level, final int xOffset, final int yOffset, final int width, final int height, final int format, final int imageSize, final Buffer buffer) {
+		EGL10Impl.g3d.sync(() -> GL13.glCompressedTexSubImage2D(target, level, xOffset, yOffset, width, height, format, imageSize, MemoryUtil.memAddress(buffer)));
 	}
 
-	public synchronized void glCopyTexImage2D(final int n, final int n2, final int n3, final int n4, final int n5, final int n6, final int n7, final int n8) {
-		EGL10Impl.g3d.sync(() -> GL11.glCopyTexImage2D(n, n2, n3, n4, n5, n6, n7, n8));
+	public synchronized void glCopyTexImage2D(final int target, final int level, final int internalFormat, final int x, final int y, final int width, final int height, final int border) {
+		EGL10Impl.g3d.sync(() -> GL11.glCopyTexImage2D(target, level, internalFormat, x, y, width, height, border));
 	}
 
-	public synchronized void glCopyTexSubImage2D(final int n, final int n2, final int n3, final int n4, final int n5, final int n6, final int n7, final int n8) {
-		EGL10Impl.g3d.sync(() -> GL11.glCopyTexSubImage2D(n, n2, n3, n4, n5, n6, n7, n8));
+	public synchronized void glCopyTexSubImage2D(final int target, final int level, final int xOffset, final int yOffset, final int x, final int y, final int width, final int height) {
+		EGL10Impl.g3d.sync(() -> GL11.glCopyTexSubImage2D(target, level, xOffset, yOffset, x, y, width, height));
 	}
 
-	public synchronized void glCullFace(final int n) {
-		EGL10Impl.g3d.async(() -> GL11.glCullFace(n));
+	public synchronized void glCullFace(final int mode) {
+		EGL10Impl.g3d.async(() -> GL11.glCullFace(mode));
 	}
 
-	public synchronized void glDeleteTextures(final int n, final int[] array, final int n2) {
+	public synchronized void glDeleteTextures(final int count, final int[] textures, final int offset) {
 		final IntBuffer intBuffer;
-		(intBuffer = BufferUtils.createIntBuffer(n)).put(array, n2, n);
+		(intBuffer = BufferUtils.createIntBuffer(count)).put(textures, offset, count);
 		intBuffer.position(0);
 		EGL10Impl.g3d.sync(() -> GL11.glDeleteTextures(intBuffer));
 	}
 
-	public synchronized void glDeleteTextures(final int n, final IntBuffer intBuffer) {
+	public synchronized void glDeleteTextures(final int count, final IntBuffer intBuffer) {
 		EGL10Impl.g3d.sync(() -> GL11.glDeleteTextures(intBuffer));
 	}
 
-	public synchronized void glDepthFunc(final int n) {
-		EGL10Impl.g3d.async(() -> GL11.glDepthFunc(n));
+	public synchronized void glDepthFunc(final int func) {
+		EGL10Impl.g3d.async(() -> GL11.glDepthFunc(func));
 	}
 
-	public synchronized void glDepthMask(final boolean b) {
-		EGL10Impl.g3d.sync(() -> GL11.glDepthMask(b));
+	public synchronized void glDepthMask(final boolean flag) {
+		EGL10Impl.g3d.sync(() -> GL11.glDepthMask(flag));
 	}
 
-	public synchronized void glDepthRangef(final float n, final float n2) {
-		EGL10Impl.g3d.async(() -> GL11.glDepthRange((double) n, (double) n2));
+	public synchronized void glDepthRangef(final float near, final float far) {
+		EGL10Impl.g3d.async(() -> GL11.glDepthRange((double) near, (double) far));
 	}
 
-	public synchronized void glDepthRangex(final int n, final int n2) {
-		EGL10Impl.g3d.async(() -> GL11.glDepthRange((double) (n / 65536.0f), (double) (n2 / 65536.0f)));
+	public synchronized void glDepthRangex(final int near, final int far) {
+		EGL10Impl.g3d.async(() -> GL11.glDepthRange((double) (near / 65536.0f), (double) (far / 65536.0f)));
 	}
 
-	public synchronized void glDisable(final int n) {
-		if (n == GL11.GL_LIGHTING) {
+	public synchronized void glDisable(final int capability) {
+		if (capability == GL11.GL_LIGHTING) {
 			GL10Impl.lightingStateTouched = true;
-		} else if (n == GL11.GL_FOG) {
+		} else if (capability == GL11.GL_FOG) {
 			GL10Impl.fogStateTouched = true;
 		}
-		EGL10Impl.g3d.async(() -> GL11.glDisable(n));
+		EGL10Impl.g3d.async(() -> GL11.glDisable(capability));
 	}
 
-	public synchronized void glDisableClientState(final int n) {
-		EGL10Impl.g3d.async(() -> GL11.glDisableClientState(n));
+	public synchronized void glDisableClientState(final int array) {
+		EGL10Impl.g3d.async(() -> GL11.glDisableClientState(array));
 	}
 
-	public synchronized void glDrawArrays(final int n, final int n2, final int n3) {
-		EGL10Impl.g3d.sync(() -> GL11.glDrawArrays(n, n2, n3));
+	public synchronized void glDrawArrays(final int mode, final int first, final int count) {
+		EGL10Impl.g3d.sync(() -> GL11.glDrawArrays(mode, first, count));
 	}
 
-	public synchronized void glDrawElements(final int n, final int n2, final int n3, final Buffer buffer) {
-		EGL10Impl.g3d.sync(() -> GL11.glDrawElements(n, n2, n3, MemoryUtil.memAddress(buffer)));
+	public synchronized void glDrawElements(final int mode, final int count, final int type, final Buffer buffer) {
+		EGL10Impl.g3d.sync(() -> GL11.glDrawElements(mode, count, type, MemoryUtil.memAddress(buffer)));
 	}
 
-	public synchronized void glEnable(final int n) {
-		if (n == GL11.GL_LIGHTING) {
+	public synchronized void glEnable(final int capability) {
+		if (capability == GL11.GL_LIGHTING) {
 			GL10Impl.lightingStateTouched = true;
-		} else if (n == GL11.GL_FOG) {
+		} else if (capability == GL11.GL_FOG) {
 			GL10Impl.fogStateTouched = true;
 		}
-		EGL10Impl.g3d.async(() -> GL11.glEnable(n));
+		EGL10Impl.g3d.async(() -> GL11.glEnable(capability));
 	}
 
-	public synchronized void glEnableClientState(final int n) {
-		EGL10Impl.g3d.async(() -> GL11.glEnableClientState(n));
+	public synchronized void glEnableClientState(final int array) {
+		EGL10Impl.g3d.async(() -> GL11.glEnableClientState(array));
 	}
 
 	public synchronized void glFinish() {
@@ -211,98 +211,98 @@ public class GL10Impl implements GL10, GL10Ext {
 		EGL10Impl.g3d.sync(GL11::glFlush);
 	}
 
-	public synchronized void glFogf(final int n, final float n2) {
-		EGL10Impl.g3d.async(() -> GL11.glFogf(n, n2));
+	public synchronized void glFogf(final int parameterName, final float parameter) {
+		EGL10Impl.g3d.async(() -> GL11.glFogf(parameterName, parameter));
 	}
 
-	public synchronized void glFogfv(final int n, final float[] array, final int n2) {
+	public synchronized void glFogfv(final int parameterName, final float[] parameters, final int offset) {
 		final int parameterCount;
 		final FloatBuffer floatBuffer;
-		(floatBuffer = BufferUtils.createFloatBuffer(parameterCount = GLConfiguration.getStateParameterCount(n))).put(array, n2, parameterCount);
+		(floatBuffer = BufferUtils.createFloatBuffer(parameterCount = GLConfiguration.getStateParameterCount(parameterName))).put(parameters, offset, parameterCount);
 		floatBuffer.position(0);
-		EGL10Impl.g3d.sync(() -> GL11.glFogfv(n, floatBuffer));
+		EGL10Impl.g3d.sync(() -> GL11.glFogfv(parameterName, floatBuffer));
 	}
 
-	public synchronized void glFogfv(final int n, final FloatBuffer floatBuffer) {
-		EGL10Impl.g3d.sync(() -> GL11.glFogfv(n, floatBuffer));
+	public synchronized void glFogfv(final int parameterName, final FloatBuffer floatBuffer) {
+		EGL10Impl.g3d.sync(() -> GL11.glFogfv(parameterName, floatBuffer));
 	}
 
-	public synchronized void glFogx(final int n, final int n2) {
-		EGL10Impl.g3d.async(() -> GL11.glFogi(n, n2));
+	public synchronized void glFogx(final int parameterName, final int parameter) {
+		EGL10Impl.g3d.async(() -> GL11.glFogi(parameterName, parameter));
 	}
 
-	public synchronized void glFogxv(final int n, final int[] array, final int n2) {
+	public synchronized void glFogxv(final int parameterName, final int[] parameter, final int offset) {
 		final int parameterCount;
-		final FloatBuffer floatBuffer = BufferUtils.createFloatBuffer(parameterCount = GLConfiguration.getStateParameterCount(n));
+		final FloatBuffer floatBuffer = BufferUtils.createFloatBuffer(parameterCount = GLConfiguration.getStateParameterCount(parameterName));
 		for (int i = 0; i < parameterCount; ++i) {
-			floatBuffer.put(array[n2 + i] / 65536.0f);
+			floatBuffer.put(parameter[offset + i] / 65536.0f);
 		}
 		floatBuffer.position(0);
-		EGL10Impl.g3d.sync(() -> GL11.glFogfv(n, floatBuffer));
+		EGL10Impl.g3d.sync(() -> GL11.glFogfv(parameterName, floatBuffer));
 	}
 
-	public synchronized void glFogxv(final int n, final IntBuffer intBuffer) {
-		final int parameterCount = GLConfiguration.getStateParameterCount(n);
+	public synchronized void glFogxv(final int parameterName, final IntBuffer intBuffer) {
+		final int parameterCount = GLConfiguration.getStateParameterCount(parameterName);
 		final int position = intBuffer.position();
 		final FloatBuffer floatBuffer = BufferUtils.createFloatBuffer(parameterCount);
 		for (int i = 0; i < parameterCount; ++i) {
 			floatBuffer.put(intBuffer.get(position + i) / 65536.0f);
 		}
 		floatBuffer.position(0);
-		EGL10Impl.g3d.sync(() -> GL11.glFogfv(n, floatBuffer));
+		EGL10Impl.g3d.sync(() -> GL11.glFogfv(parameterName, floatBuffer));
 	}
 
-	public synchronized void glFrontFace(final int n) {
-		EGL10Impl.g3d.async(() -> GL11.glFrontFace(n));
+	public synchronized void glFrontFace(final int mode) {
+		EGL10Impl.g3d.async(() -> GL11.glFrontFace(mode));
 	}
 
-	public synchronized void glFrustumf(final float n, final float n2, final float n3, final float n4, final float n5, final float n6) {
-		EGL10Impl.g3d.async(() -> GL11.glFrustum((double) n, (double) n2, (double) n3, (double) n4, (double) n5, (double) n6));
+	public synchronized void glFrustumf(final float left, final float right, final float bottom, final float top, final float near, final float far) {
+		EGL10Impl.g3d.async(() -> GL11.glFrustum((double) left, (double) right, (double) bottom, (double) top, (double) near, (double) far));
 	}
 
-	public synchronized void glFrustumx(final int n, final int n2, final int n3, final int n4, final int n5, final int n6) {
-		EGL10Impl.g3d.async(() -> this.glFrustumf(n / 65536.0f, n2 / 65536.0f, n3 / 65536.0f, n4 / 65536.0f, n5 / 65536.0f, n6 / 65536.0f));
+	public synchronized void glFrustumx(final int left, final int right, final int bottom, final int top, final int near, final int far) {
+		EGL10Impl.g3d.async(() -> this.glFrustumf(left / 65536.0f, right / 65536.0f, bottom / 65536.0f, top / 65536.0f, near / 65536.0f, far / 65536.0f));
 	}
 
-	public synchronized void glGenTextures(final int n, final int[] array, final int n2) {
-		final IntBuffer intBuffer = BufferUtils.createIntBuffer(n);
+	public synchronized void glGenTextures(final int count, final int[] textures, final int offset) {
+		final IntBuffer intBuffer = BufferUtils.createIntBuffer(count);
 		EGL10Impl.g3d.sync(() -> GL11.glGenTextures(intBuffer));
-		intBuffer.get(array, n2, n);
+		intBuffer.get(textures, offset, count);
 	}
 
-	public synchronized void glGenTextures(final int n, final IntBuffer intBuffer) {
+	public synchronized void glGenTextures(final int count, final IntBuffer intBuffer) {
 		EGL10Impl.g3d.sync(() -> GL11.glGenTextures(intBuffer));
 	}
 
-	public synchronized void glGetBooleanv(final int n, final boolean[] array, final int n2) {
-		final int parameterCount = GLConfiguration.getStateParameterCount(n);
+	public synchronized void glGetBooleanv(final int parameterName, final boolean[] data, final int offset) {
+		final int parameterCount = GLConfiguration.getStateParameterCount(parameterName);
 		final ByteBuffer byteBuffer = BufferUtils.createByteBuffer(16);
-		EGL10Impl.g3d.sync(() -> GL11.glGetBooleanv(n, byteBuffer));
+		EGL10Impl.g3d.sync(() -> GL11.glGetBooleanv(parameterName, byteBuffer));
 		for (int i = 0; i < parameterCount; ++i) {
-			array[n2 + i] = (byteBuffer.get(i) == 1);
+			data[offset + i] = (byteBuffer.get(i) == 1);
 		}
 	}
 
-	public synchronized void glGetBooleanv(final int n, final IntBuffer intBuffer) {
-		final int parameterCount = GLConfiguration.getStateParameterCount(n);
+	public synchronized void glGetBooleanv(final int parameterName, final IntBuffer intBuffer) {
+		final int parameterCount = GLConfiguration.getStateParameterCount(parameterName);
 		final ByteBuffer byteBuffer = BufferUtils.createByteBuffer(16);
-		EGL10Impl.g3d.sync(() -> GL11.glGetBooleanv(n, byteBuffer));
+		EGL10Impl.g3d.sync(() -> GL11.glGetBooleanv(parameterName, byteBuffer));
 		for (int i = 0; i < parameterCount; ++i) {
 			intBuffer.put(byteBuffer.get(i));
 		}
 	}
 
-	public synchronized void glGetIntegerv(final int n, final int[] array, final int n2) {
-		final int parameterCount = GLConfiguration.getStateParameterCount(n);
+	public synchronized void glGetIntegerv(final int parameterName, final int[] data, final int offset) {
+		final int parameterCount = GLConfiguration.getStateParameterCount(parameterName);
 		final IntBuffer intBuffer = BufferUtils.createIntBuffer(16);
-		EGL10Impl.g3d.sync(() -> GL11.glGetIntegerv(n, intBuffer));
-		intBuffer.get(array, n2, parameterCount);
+		EGL10Impl.g3d.sync(() -> GL11.glGetIntegerv(parameterName, intBuffer));
+		intBuffer.get(data, offset, parameterCount);
 	}
 
-	public synchronized void glGetIntegerv(final int n, final IntBuffer intBuffer) {
-		final int parameterCount = GLConfiguration.getStateParameterCount(n);
+	public synchronized void glGetIntegerv(final int parameterName, final IntBuffer intBuffer) {
+		final int parameterCount = GLConfiguration.getStateParameterCount(parameterName);
 		final IntBuffer intBuffer2 = BufferUtils.createIntBuffer(16);
-		EGL10Impl.g3d.sync(() -> GL11.glGetIntegerv(n, intBuffer2));
+		EGL10Impl.g3d.sync(() -> GL11.glGetIntegerv(parameterName, intBuffer2));
 		for (int i = 0; i < parameterCount; ++i) {
 			intBuffer.put(intBuffer2.get(i));
 		}
@@ -313,112 +313,112 @@ public class GL10Impl implements GL10, GL10Ext {
 		return (int) temp;
 	}
 
-	public synchronized String glGetString(final int n) {
-		EGL10Impl.g3d.sync(() -> temp = GL11.glGetString(n));
+	public synchronized String glGetString(final int name) {
+		EGL10Impl.g3d.sync(() -> temp = GL11.glGetString(name));
 		return (String) temp;
 	}
 
-	public synchronized void glHint(final int n, final int n2) {
-		EGL10Impl.g3d.async(() -> GL11.glHint(n, n2));
+	public synchronized void glHint(final int target, final int mode) {
+		EGL10Impl.g3d.async(() -> GL11.glHint(target, mode));
 	}
 
-	public synchronized void glLightModelf(final int n, final float n2) {
-		EGL10Impl.g3d.async(() -> GL11.glLightModelf(n, n2));
+	public synchronized void glLightModelf(final int parameterName, final float parameter) {
+		EGL10Impl.g3d.async(() -> GL11.glLightModelf(parameterName, parameter));
 	}
 
-	public synchronized void glLightModelfv(final int n, final float[] array, final int n2) {
+	public synchronized void glLightModelfv(final int parameterName, final float[] parameters, final int offset) {
 		final int parameterCount;
 		final FloatBuffer floatBuffer;
-		(floatBuffer = BufferUtils.createFloatBuffer(parameterCount = GLConfiguration.getLightModelParameterCount(n))).put(array, n2, parameterCount);
+		(floatBuffer = BufferUtils.createFloatBuffer(parameterCount = GLConfiguration.getLightModelParameterCount(parameterName))).put(parameters, offset, parameterCount);
 		floatBuffer.position(0);
-		EGL10Impl.g3d.sync(() -> GL11.glLightModelfv(n, floatBuffer));
+		EGL10Impl.g3d.sync(() -> GL11.glLightModelfv(parameterName, floatBuffer));
 	}
 
-	public synchronized void glLightModelfv(final int n, final FloatBuffer floatBuffer) {
-		EGL10Impl.g3d.sync(() -> GL11.glLightModelfv(n, floatBuffer));
+	public synchronized void glLightModelfv(final int parameterName, final FloatBuffer floatBuffer) {
+		EGL10Impl.g3d.sync(() -> GL11.glLightModelfv(parameterName, floatBuffer));
 	}
 
-	public synchronized void glLightModelx(final int n, final int n2) {
-		EGL10Impl.g3d.async(() -> GL11.glLightModelf(n, n2 / 65536.0f));
+	public synchronized void glLightModelx(final int parameterName, final int parameter) {
+		EGL10Impl.g3d.async(() -> GL11.glLightModelf(parameterName, parameter / 65536.0f));
 	}
 
-	public synchronized void glLightModelxv(final int n, final int[] array, final int n2) {
+	public synchronized void glLightModelxv(final int parameterName, final int[] parameter, final int offset) {
 		final int parameterCount;
-		final FloatBuffer floatBuffer = BufferUtils.createFloatBuffer(parameterCount = GLConfiguration.getLightModelParameterCount(n));
+		final FloatBuffer floatBuffer = BufferUtils.createFloatBuffer(parameterCount = GLConfiguration.getLightModelParameterCount(parameterName));
 		for (int i = 0; i < parameterCount; ++i) {
-			floatBuffer.put(array[n2 + i] / 65536.0f);
+			floatBuffer.put(parameter[offset + i] / 65536.0f);
 		}
 		floatBuffer.position(0);
-		EGL10Impl.g3d.sync(() -> GL11.glLightModelfv(n, floatBuffer));
+		EGL10Impl.g3d.sync(() -> GL11.glLightModelfv(parameterName, floatBuffer));
 	}
 
-	public synchronized void glLightModelxv(final int n, final IntBuffer intBuffer) {
-		final int parameterCount = GLConfiguration.getStateParameterCount(n);
+	public synchronized void glLightModelxv(final int parameterName, final IntBuffer intBuffer) {
+		final int parameterCount = GLConfiguration.getStateParameterCount(parameterName);
 		final int position = intBuffer.position();
 		final FloatBuffer floatBuffer = BufferUtils.createFloatBuffer(parameterCount);
 		for (int i = 0; i < parameterCount; ++i) {
 			floatBuffer.put(intBuffer.get(position + i) / 65536.0f);
 		}
 		floatBuffer.position(0);
-		EGL10Impl.g3d.sync(() -> GL11.glLightModelfv(n, floatBuffer));
+		EGL10Impl.g3d.sync(() -> GL11.glLightModelfv(parameterName, floatBuffer));
 	}
 
-	public synchronized void glLightf(final int n, final int n2, final float n3) {
-		EGL10Impl.g3d.async(() -> GL11.glLightf(n, n2, n3));
+	public synchronized void glLightf(final int light, final int parameterName, final float parameter) {
+		EGL10Impl.g3d.async(() -> GL11.glLightf(light, parameterName, parameter));
 	}
 
-	public synchronized void glLightfv(final int n, final int n2, final float[] array, final int n3) {
-		final int parameterCount = GLConfiguration.getLightParameterCount(n2);
+	public synchronized void glLightfv(final int light, final int parameterName, final float[] parameters, final int offset) {
+		final int parameterCount = GLConfiguration.getLightParameterCount(parameterName);
 		final FloatBuffer floatBuffer = BufferUtils.createFloatBuffer(4);
-		floatBuffer.put(array, n3, parameterCount);
+		floatBuffer.put(parameters, offset, parameterCount);
 		floatBuffer.position(0);
-		EGL10Impl.g3d.sync(() -> GL11.glLightfv(n, n2, floatBuffer));
+		EGL10Impl.g3d.sync(() -> GL11.glLightfv(light, parameterName, floatBuffer));
 	}
 
-	public synchronized void glLightfv(final int n, final int n2, final FloatBuffer floatBuffer) {
-		EGL10Impl.g3d.sync(() -> GL11.glLightfv(n, n2, floatBuffer));
+	public synchronized void glLightfv(final int light, final int parameterName, final FloatBuffer floatBuffer) {
+		EGL10Impl.g3d.sync(() -> GL11.glLightfv(light, parameterName, floatBuffer));
 	}
 
-	public synchronized void glLightx(final int n, final int n2, final int n3) {
-		EGL10Impl.g3d.async(() -> GL11.glLightf(n, n2, n3 / 65536.0f));
+	public synchronized void glLightx(final int light, final int parameterName, final int parameter) {
+		EGL10Impl.g3d.async(() -> GL11.glLightf(light, parameterName, parameter / 65536.0f));
 	}
 
-	public synchronized void glLightxv(final int n, final int n2, final int[] array, final int n3) {
+	public synchronized void glLightxv(final int light, final int parameterName, final int[] parameters, final int offset) {
 		final int parameterCount;
-		final FloatBuffer floatBuffer = BufferUtils.createFloatBuffer(parameterCount = GLConfiguration.getLightParameterCount(n2));
+		final FloatBuffer floatBuffer = BufferUtils.createFloatBuffer(parameterCount = GLConfiguration.getLightParameterCount(parameterName));
 		for (int i = 0; i < parameterCount; ++i) {
-			floatBuffer.put(array[n3 + i] / 65536.0f);
+			floatBuffer.put(parameters[offset + i] / 65536.0f);
 		}
 		floatBuffer.position(0);
-		EGL10Impl.g3d.sync(() -> GL11.glLightfv(n, n2, floatBuffer));
+		EGL10Impl.g3d.sync(() -> GL11.glLightfv(light, parameterName, floatBuffer));
 	}
 
-	public synchronized void glLightxv(final int n, final int n2, final IntBuffer intBuffer) {
-		final int parameterCount = GLConfiguration.getStateParameterCount(n2);
+	public synchronized void glLightxv(final int light, final int parameterName, final IntBuffer intBuffer) {
+		final int parameterCount = GLConfiguration.getStateParameterCount(parameterName);
 		final int position = intBuffer.position();
 		final FloatBuffer floatBuffer = BufferUtils.createFloatBuffer(parameterCount);
 		for (int i = 0; i < parameterCount; ++i) {
 			floatBuffer.put(intBuffer.get(position + i) / 65536.0f);
 		}
 		floatBuffer.position(0);
-		EGL10Impl.g3d.sync(() -> GL11.glLightfv(n, n2, floatBuffer));
+		EGL10Impl.g3d.sync(() -> GL11.glLightfv(light, parameterName, floatBuffer));
 	}
 
-	public synchronized void glLineWidth(final float n) {
-		EGL10Impl.g3d.async(() -> GL11.glLineWidth(n));
+	public synchronized void glLineWidth(final float width) {
+		EGL10Impl.g3d.async(() -> GL11.glLineWidth(width));
 	}
 
-	public synchronized void glLineWidthx(final int n) {
-		EGL10Impl.g3d.async(() -> GL11.glLineWidth(n / 65536.0f));
+	public synchronized void glLineWidthx(final int width) {
+		EGL10Impl.g3d.async(() -> GL11.glLineWidth(width / 65536.0f));
 	}
 
 	public synchronized void glLoadIdentity() {
 		EGL10Impl.g3d.async(GL11::glLoadIdentity);
 	}
 
-	public synchronized void glLoadMatrixf(final float[] array, final int n) {
+	public synchronized void glLoadMatrixf(final float[] matrix, final int offset) {
 		final FloatBuffer floatBuffer;
-		(floatBuffer = BufferUtils.createFloatBuffer(16)).put(array, n, 16);
+		(floatBuffer = BufferUtils.createFloatBuffer(16)).put(matrix, offset, 16);
 		floatBuffer.position(0);
 		EGL10Impl.g3d.sync(() -> GL11.glLoadMatrixf(floatBuffer));
 	}
@@ -427,10 +427,10 @@ public class GL10Impl implements GL10, GL10Ext {
 		EGL10Impl.g3d.sync(() -> GL11.glLoadMatrixf(floatBuffer));
 	}
 
-	public synchronized void glLoadMatrixx(final int[] array, final int n) {
+	public synchronized void glLoadMatrixx(final int[] matrix, final int offset) {
 		final FloatBuffer floatBuffer = BufferUtils.createFloatBuffer(16);
 		for (int i = 0; i < 16; ++i) {
-			floatBuffer.put(array[n + i] / 65536.0f);
+			floatBuffer.put(matrix[offset + i] / 65536.0f);
 		}
 		floatBuffer.position(0);
 		EGL10Impl.g3d.sync(() -> GL11.glLoadMatrixf(floatBuffer));
@@ -445,58 +445,58 @@ public class GL10Impl implements GL10, GL10Ext {
 		EGL10Impl.g3d.sync(() -> GL11.glLoadMatrixf(floatBuffer));
 	}
 
-	public synchronized void glLogicOp(final int n) {
-		EGL10Impl.g3d.async(() -> GL11.glLogicOp(n)) ;
+	public synchronized void glLogicOp(final int operation) {
+		EGL10Impl.g3d.async(() -> GL11.glLogicOp(operation)) ;
 	}
 
-	public synchronized void glMaterialf(final int n, final int n2, final float n3) {
-		EGL10Impl.g3d.async(() -> GL11.glMaterialf(n, n2, n3));
+	public synchronized void glMaterialf(final int face, final int parameterName, final float parameter) {
+		EGL10Impl.g3d.async(() -> GL11.glMaterialf(face, parameterName, parameter));
 	}
 
-	public synchronized void glMaterialfv(final int n, final int n2, final float[] array, final int n3) {
+	public synchronized void glMaterialfv(final int face, final int parameterName, final float[] parameters, final int offset) {
 		final int parameterCount;
 		final FloatBuffer floatBuffer;
-		(floatBuffer = BufferUtils.createFloatBuffer(parameterCount = GLConfiguration.getMaterialParameterCount(n2))).put(array, n3, parameterCount);
+		(floatBuffer = BufferUtils.createFloatBuffer(parameterCount = GLConfiguration.getMaterialParameterCount(parameterName))).put(parameters, offset, parameterCount);
 		floatBuffer.position(0);
-		EGL10Impl.g3d.sync(() -> GL11.glMaterialfv(n, n2, floatBuffer));
+		EGL10Impl.g3d.sync(() -> GL11.glMaterialfv(face, parameterName, floatBuffer));
 	}
 
-	public synchronized void glMaterialfv(final int n, final int n2, final FloatBuffer floatBuffer) {
-		EGL10Impl.g3d.sync(() -> GL11.glMaterialfv(n, n2, floatBuffer));
+	public synchronized void glMaterialfv(final int face, final int parameterName, final FloatBuffer floatBuffer) {
+		EGL10Impl.g3d.sync(() -> GL11.glMaterialfv(face, parameterName, floatBuffer));
 	}
 
-	public synchronized void glMaterialx(final int n, final int n2, final int n3) {
-		EGL10Impl.g3d.async(() -> GL11.glMaterialf(n, n2, n3 / 65536.0f));
+	public synchronized void glMaterialx(final int face, final int parameterName, final int parameter) {
+		EGL10Impl.g3d.async(() -> GL11.glMaterialf(face, parameterName, parameter / 65536.0f));
 	}
 
-	public synchronized void glMaterialxv(final int n, final int n2, final int[] array, final int n3) {
+	public synchronized void glMaterialxv(final int face, final int parameterName, final int[] parameter, final int offset) {
 		final int parameterCount;
-		final FloatBuffer floatBuffer = BufferUtils.createFloatBuffer(parameterCount = GLConfiguration.getMaterialParameterCount(n2));
+		final FloatBuffer floatBuffer = BufferUtils.createFloatBuffer(parameterCount = GLConfiguration.getMaterialParameterCount(parameterName));
 		for (int i = 0; i < parameterCount; ++i) {
-			floatBuffer.put(array[n3 + i] / 65536.0f);
+			floatBuffer.put(parameter[offset + i] / 65536.0f);
 		}
 		floatBuffer.position(0);
-		EGL10Impl.g3d.sync(() -> GL11.glMaterialfv(n, n2, floatBuffer));
+		EGL10Impl.g3d.sync(() -> GL11.glMaterialfv(face, parameterName, floatBuffer));
 	}
 
-	public synchronized void glMaterialxv(final int n, final int n2, final IntBuffer intBuffer) {
-		final int parameterCount = GLConfiguration.getStateParameterCount(n2);
+	public synchronized void glMaterialxv(final int face, final int parameterName, final IntBuffer intBuffer) {
+		final int parameterCount = GLConfiguration.getStateParameterCount(parameterName);
 		final int position = intBuffer.position();
 		final FloatBuffer floatBuffer = BufferUtils.createFloatBuffer(parameterCount);
 		for (int i = 0; i < parameterCount; ++i) {
 			floatBuffer.put(intBuffer.get(position + i) / 65536.0f);
 		}
 		floatBuffer.position(0);
-		EGL10Impl.g3d.sync(() -> GL11.glMaterialfv(n, n2, floatBuffer));
+		EGL10Impl.g3d.sync(() -> GL11.glMaterialfv(face, parameterName, floatBuffer));
 	}
 
 	public synchronized void glMatrixMode(final int matrixMode) {
 		EGL10Impl.g3d.async(() -> GL11.glMatrixMode(GL10Impl.matrixMode = matrixMode));
 	}
 
-	public synchronized void glMultMatrixf(final float[] array, final int n) {
+	public synchronized void glMultMatrixf(final float[] matrix, final int offset) {
 		final FloatBuffer floatBuffer;
-		(floatBuffer = BufferUtils.createFloatBuffer(16)).put(array, n, 16);
+		(floatBuffer = BufferUtils.createFloatBuffer(16)).put(matrix, offset, 16);
 		floatBuffer.position(0);
 		EGL10Impl.g3d.sync(() -> GL11.glMultMatrixf(floatBuffer));
 	}
@@ -505,10 +505,10 @@ public class GL10Impl implements GL10, GL10Ext {
 		EGL10Impl.g3d.sync(() -> GL11.glMultMatrixf(floatBuffer));
 	}
 
-	public synchronized void glMultMatrixx(final int[] array, final int n) {
+	public synchronized void glMultMatrixx(final int[] matrix, final int offset) {
 		final FloatBuffer floatBuffer = BufferUtils.createFloatBuffer(16);
 		for (int i = 0; i < 16; ++i) {
-			floatBuffer.put(array[i] / 65536.0f);
+			floatBuffer.put(matrix[i] / 65536.0f);
 		}
 		floatBuffer.position(0);
 		EGL10Impl.g3d.sync(() -> GL11.glMultMatrixf(floatBuffer));
@@ -523,93 +523,93 @@ public class GL10Impl implements GL10, GL10Ext {
 		EGL10Impl.g3d.sync(() -> GL11.glMultMatrixf(floatBuffer));
 	}
 
-	public synchronized void glMultiTexCoord4f(final int n, final float n2, final float n3, final float n4, final float n5) {
-		EGL10Impl.g3d.async(() -> GL13.glMultiTexCoord4f(n, n2, n3, n4, n5));
+	public synchronized void glMultiTexCoord4f(final int target, final float s, final float t, final float r, final float q) {
+		EGL10Impl.g3d.async(() -> GL13.glMultiTexCoord4f(target, s, t, r, q));
 	}
 
-	public synchronized void glMultiTexCoord4x(final int n, final int n2, final int n3, final int n4, final int n5) {
-		EGL10Impl.g3d.async(() -> this.glMultiTexCoord4f(n, n2 / 65536.0f, n3 / 65536.0f, n4 / 65536.0f, n5 / 65536.0f));
+	public synchronized void glMultiTexCoord4x(final int texture, final int s, final int t, final int r, final int q) {
+		EGL10Impl.g3d.async(() -> this.glMultiTexCoord4f(texture, s / 65536.0f, t / 65536.0f, r / 65536.0f, q / 65536.0f));
 	}
 
-	public synchronized void glNormal3f(final float n, final float n2, final float n3) {
-		EGL10Impl.g3d.async(() -> GL11.glNormal3f(n, n2, n3));
+	public synchronized void glNormal3f(final float nx, final float ny, final float nz) {
+		EGL10Impl.g3d.async(() -> GL11.glNormal3f(nx, ny, nz));
 	}
 
-	public synchronized void glNormal3x(final int n, final int n2, final int n3) {
-		EGL10Impl.g3d.async(() -> GL11.glNormal3f(n / 65536.0f, n2 / 65536.0f, n3 / 65536.0f));
+	public synchronized void glNormal3x(final int nx, final int ny, final int nz) {
+		EGL10Impl.g3d.async(() -> GL11.glNormal3f(nx / 65536.0f, ny / 65536.0f, nz / 65536.0f));
 	}
 
-	public synchronized void glNormalPointer(final int n, final int n2, final Buffer buffer) {
-		EGL10Impl.g3d.sync(() -> GL11.glNormalPointer(n, n2, MemoryUtil.memAddress(buffer)));
+	public synchronized void glNormalPointer(final int type, final int stride, final Buffer buffer) {
+		EGL10Impl.g3d.sync(() -> GL11.glNormalPointer(type, stride, MemoryUtil.memAddress(buffer)));
 	}
 
-	public synchronized void glOrthof(final float n, final float n2, final float n3, final float n4, final float n5, final float n6) {
-		EGL10Impl.g3d.async(() -> GL11.glOrtho((double) n, (double) n2, (double) n3, (double) n4, (double) n5, (double) n6));
+	public synchronized void glOrthof(final float left, final float right, final float bottom, final float top, final float near, final float far) {
+		EGL10Impl.g3d.async(() -> GL11.glOrtho((double) left, (double) right, (double) bottom, (double) top, (double) near, (double) far));
 	}
 
-	public synchronized void glOrthox(final int n, final int n2, final int n3, final int n4, final int n5, final int n6) {
-		EGL10Impl.g3d.async(() -> this.glOrthof(n / 65536.0f, n2 / 65536.0f, n3 / 65536.0f, n4 / 65536.0f, n5 / 65536.0f, n6 / 65536.0f));
+	public synchronized void glOrthox(final int left, final int right, final int bottom, final int top, final int near, final int far) {
+		EGL10Impl.g3d.async(() -> this.glOrthof(left / 65536.0f, right / 65536.0f, bottom / 65536.0f, top / 65536.0f, near / 65536.0f, far / 65536.0f));
 	}
 
-	public synchronized void glPixelStorei(final int n, final int n2) {
-		EGL10Impl.g3d.async(() -> GL11.glPixelStorei(n, n2));
+	public synchronized void glPixelStorei(final int parameterName, final int parameter) {
+		EGL10Impl.g3d.async(() -> GL11.glPixelStorei(parameterName, parameter));
 	}
 
-	public synchronized void glPointParameterf(final int n, final float n2) {
-		EGL10Impl.g3d.async(() -> GL14.glPointParameterf(n, n2));
+	public synchronized void glPointParameterf(final int parameterName, final float parameter) {
+		EGL10Impl.g3d.async(() -> GL14.glPointParameterf(parameterName, parameter));
 	}
 
-	public synchronized void glPointParameterfv(final int n, final float[] array, final int n2) {
+	public synchronized void glPointParameterfv(final int parameterName, final float[] parameters, final int offset) {
 		final int parameterCount;
 		final FloatBuffer floatBuffer;
-		(floatBuffer = BufferUtils.createFloatBuffer(parameterCount = GLConfiguration.getPointParameterCount(n))).put(array, n2, parameterCount);
+		(floatBuffer = BufferUtils.createFloatBuffer(parameterCount = GLConfiguration.getPointParameterCount(parameterName))).put(parameters, offset, parameterCount);
 		floatBuffer.position(0);
-		EGL10Impl.g3d.sync(() -> GL14.glPointParameterfv(n, floatBuffer));
+		EGL10Impl.g3d.sync(() -> GL14.glPointParameterfv(parameterName, floatBuffer));
 	}
 
-	public synchronized void glPointParameterfv(final int n, final FloatBuffer floatBuffer) {
-		EGL10Impl.g3d.sync(() -> GL14.glPointParameterfv(n, floatBuffer));
+	public synchronized void glPointParameterfv(final int parameterName, final FloatBuffer floatBuffer) {
+		EGL10Impl.g3d.sync(() -> GL14.glPointParameterfv(parameterName, floatBuffer));
 	}
 
-	public synchronized void glPointParameterx(final int n, final int n2) {
-		EGL10Impl.g3d.async(() -> GL14.glPointParameteri(n, n2));
+	public synchronized void glPointParameterx(final int parameterName, final int parameter) {
+		EGL10Impl.g3d.async(() -> GL14.glPointParameteri(parameterName, parameter));
 	}
 
-	public synchronized void glPointParameterxv(final int n, final int[] array, final int n2) {
+	public synchronized void glPointParameterxv(final int parameterName, final int[] parameters, final int offset) {
 		final int parameterCount;
-		final FloatBuffer floatBuffer = BufferUtils.createFloatBuffer(parameterCount = GLConfiguration.getPointParameterCount(n));
+		final FloatBuffer floatBuffer = BufferUtils.createFloatBuffer(parameterCount = GLConfiguration.getPointParameterCount(parameterName));
 		for (int i = 0; i < parameterCount; ++i) {
-			floatBuffer.put(array[n2 + i] / 65536.0f);
+			floatBuffer.put(parameters[offset + i] / 65536.0f);
 		}
 		floatBuffer.position(0);
-		EGL10Impl.g3d.sync(() -> GL14.glPointParameterfv(n, floatBuffer));
+		EGL10Impl.g3d.sync(() -> GL14.glPointParameterfv(parameterName, floatBuffer));
 	}
 
-	public synchronized void glPointParameterxv(final int n, final IntBuffer intBuffer) {
-		final int parameterCount = GLConfiguration.getPointParameterCount(n);
+	public synchronized void glPointParameterxv(final int parameterName, final IntBuffer intBuffer) {
+		final int parameterCount = GLConfiguration.getPointParameterCount(parameterName);
 		final int position = intBuffer.position();
 		final FloatBuffer floatBuffer = BufferUtils.createFloatBuffer(parameterCount);
 		for (int i = 0; i < parameterCount; ++i) {
 			floatBuffer.put(intBuffer.get(position + i) / 65536.0f);
 		}
 		floatBuffer.position(0);
-		EGL10Impl.g3d.sync(() -> GL14.glPointParameterfv(n, floatBuffer));
+		EGL10Impl.g3d.sync(() -> GL14.glPointParameterfv(parameterName, floatBuffer));
 	}
 
-	public synchronized void glPointSize(final float n) {
-		EGL10Impl.g3d.async(() -> GL11.glPointSize(n));
+	public synchronized void glPointSize(final float size) {
+		EGL10Impl.g3d.async(() -> GL11.glPointSize(size));
 	}
 
-	public synchronized void glPointSizex(final int n) {
-		EGL10Impl.g3d.async(() -> GL11.glPointSize(n / 65536.0f));
+	public synchronized void glPointSizex(final int size) {
+		EGL10Impl.g3d.async(() -> GL11.glPointSize(size / 65536.0f));
 	}
 
-	public synchronized void glPolygonOffset(final float n, final float n2) {
-		EGL10Impl.g3d.async(() -> GL11.glPolygonOffset(n, n2));
+	public synchronized void glPolygonOffset(final float factor, final float units) {
+		EGL10Impl.g3d.async(() -> GL11.glPolygonOffset(factor, units));
 	}
 
-	public synchronized void glPolygonOffsetx(final int n, final int n2) {
-		EGL10Impl.g3d.async(() -> GL11.glPolygonOffset(n / 65536.0f, n2 / 65536.0f));
+	public synchronized void glPolygonOffsetx(final int factor, final int units) {
+		EGL10Impl.g3d.async(() -> GL11.glPolygonOffset(factor / 65536.0f, units / 65536.0f));
 	}
 
 	public synchronized void glPopMatrix() {
@@ -620,238 +620,238 @@ public class GL10Impl implements GL10, GL10Ext {
 		EGL10Impl.g3d.async(GL11::glPushMatrix);
 	}
 
-	public synchronized void glReadPixels(final int n, final int n2, final int n3, final int n4, final int n5, final int n6, final Buffer buffer) {
+	public synchronized void glReadPixels(final int x, final int y, final int width, final int height, final int format, final int type, final Buffer buffer) {
 		if (buffer instanceof ByteBuffer) {
-			EGL10Impl.g3d.sync(() -> GL11.glReadPixels(n, n2, n3, n4, n5, n6, (ByteBuffer) buffer));
+			EGL10Impl.g3d.sync(() -> GL11.glReadPixels(x, y, width, height, format, type, (ByteBuffer) buffer));
 			return;
 		}
 		if (buffer instanceof ShortBuffer) {
-			EGL10Impl.g3d.sync(() -> GL11.glReadPixels(n, n2, n3, n4, n5, n6, (ShortBuffer) buffer));
+			EGL10Impl.g3d.sync(() -> GL11.glReadPixels(x, y, width, height, format, type, (ShortBuffer) buffer));
 			return;
 		}
 		if (buffer instanceof IntBuffer) {
-			EGL10Impl.g3d.sync(() -> GL11.glReadPixels(n, n2, n3, n4, n5, n6, (IntBuffer) buffer));
+			EGL10Impl.g3d.sync(() -> GL11.glReadPixels(x, y, width, height, format, type, (IntBuffer) buffer));
 			return;
 		}
 		if (buffer instanceof FloatBuffer) {
-			EGL10Impl.g3d.sync(() -> GL11.glReadPixels(n, n2, n3, n4, n5, n6, (FloatBuffer) buffer));
+			EGL10Impl.g3d.sync(() -> GL11.glReadPixels(x, y, width, height, format, type, (FloatBuffer) buffer));
 		}
 	}
 
-	public synchronized void glRotatef(final float n, final float n2, final float n3, final float n4) {
-		EGL10Impl.g3d.async(() -> GL11.glRotatef(n, n2, n3, n4));
+	public synchronized void glRotatef(final float angle, final float x, final float y, final float z) {
+		EGL10Impl.g3d.async(() -> GL11.glRotatef(angle, x, y, z));
 	}
 
-	public synchronized void glRotatex(final int n, final int n2, final int n3, final int n4) {
-		EGL10Impl.g3d.async(() -> GL11.glRotatef(n / 65536.0f, n2 / 65536.0f, n3 / 65536.0f, n4 / 65536.0f));
+	public synchronized void glRotatex(final int angle, final int x, final int y, final int z) {
+		EGL10Impl.g3d.async(() -> GL11.glRotatef(angle / 65536.0f, x / 65536.0f, y / 65536.0f, z / 65536.0f));
 	}
 
-	public synchronized void glSampleCoverage(final float n, final boolean b) {
-		EGL10Impl.g3d.async(() -> GL13.glSampleCoverage(n, b));
+	public synchronized void glSampleCoverage(final float value, final boolean invert) {
+		EGL10Impl.g3d.async(() -> GL13.glSampleCoverage(value, invert));
 	}
 
-	public synchronized void glSampleCoveragex(final int n, final boolean b) {
-		EGL10Impl.g3d.async(() -> GL13.glSampleCoverage(n / 65536.0f, b));
+	public synchronized void glSampleCoveragex(final int value, final boolean invert) {
+		EGL10Impl.g3d.async(() -> GL13.glSampleCoverage(value / 65536.0f, invert));
 	}
 
-	public synchronized void glScalef(final float n, final float n2, final float n3) {
-		EGL10Impl.g3d.async(() -> GL11.glScalef(n, n2, n3));
+	public synchronized void glScalef(final float x, final float y, final float z) {
+		EGL10Impl.g3d.async(() -> GL11.glScalef(x, y, z));
 	}
 
-	public synchronized void glScalex(final int n, final int n2, final int n3) {
-		EGL10Impl.g3d.async(() -> GL11.glScalef(n / 65536.0f, n2 / 65536.0f, n3 / 65536.0f));
+	public synchronized void glScalex(final int x, final int y, final int z) {
+		EGL10Impl.g3d.async(() -> GL11.glScalef(x / 65536.0f, y / 65536.0f, z / 65536.0f));
 	}
 
-	public synchronized void glScissor(final int n, final int n2, final int n3, final int n4) {
-		EGL10Impl.g3d.async(() -> GL11.glScissor(n, n2, n3, n4));
+	public synchronized void glScissor(final int x, final int y, final int width, final int height) {
+		EGL10Impl.g3d.async(() -> GL11.glScissor(x, y, width, height));
 	}
 
-	public synchronized void glShadeModel(final int n) {
-		EGL10Impl.g3d.async(() -> GL11.glShadeModel(n));
+	public synchronized void glShadeModel(final int mode) {
+		EGL10Impl.g3d.async(() -> GL11.glShadeModel(mode));
 	}
 
-	public synchronized void glStencilFunc(final int n, final int n2, final int n3) {
-		EGL10Impl.g3d.async(() -> GL11.glStencilFunc(n, n2, n3));
+	public synchronized void glStencilFunc(final int func, final int reference, final int mask) {
+		EGL10Impl.g3d.async(() -> GL11.glStencilFunc(func, reference, mask));
 	}
 
-	public synchronized void glStencilMask(final int n) {
-		EGL10Impl.g3d.async(() -> GL11.glStencilMask(n));
+	public synchronized void glStencilMask(final int mask) {
+		EGL10Impl.g3d.async(() -> GL11.glStencilMask(mask));
 	}
 
-	public synchronized void glStencilOp(final int n, final int n2, final int n3) {
-		EGL10Impl.g3d.async(() -> GL11.glStencilOp(n, n2, n3));
+	public synchronized void glStencilOp(final int fail, final int depthFail, final int depthPass) {
+		EGL10Impl.g3d.async(() -> GL11.glStencilOp(fail, depthFail, depthPass));
 	}
 
-	public synchronized void glTexCoordPointer(final int n, final int n2, final int n3, final Buffer buffer) {
-		EGL10Impl.g3d.sync(() -> GL11.glTexCoordPointer(n, n2, n3, MemoryUtil.memAddress(buffer)));
+	public synchronized void glTexCoordPointer(final int size, final int type, final int stride, final Buffer buffer) {
+		EGL10Impl.g3d.sync(() -> GL11.glTexCoordPointer(size, type, stride, MemoryUtil.memAddress(buffer)));
 	}
 
-	public synchronized void glTexEnvi(final int n, final int n2, final int n3) {
-		EGL10Impl.g3d.async(() -> GL11.glTexEnvi(n, n2, n3));
+	public synchronized void glTexEnvi(final int target, final int parameterName, final int parameter) {
+		EGL10Impl.g3d.async(() -> GL11.glTexEnvi(target, parameterName, parameter));
 	}
 
-	public synchronized void glTexEnviv(final int n, final int n2, final int[] array, final int n3) {
+	public synchronized void glTexEnviv(final int target, final int parameterName, final int[] parameters, final int offset) {
 		final int parameterCount;
 		final IntBuffer intBuffer;
-		(intBuffer = BufferUtils.createIntBuffer(parameterCount = GLConfiguration.getTexEnvParameterCount(n2))).put(array, n3, parameterCount);
+		(intBuffer = BufferUtils.createIntBuffer(parameterCount = GLConfiguration.getTexEnvParameterCount(parameterName))).put(parameters, offset, parameterCount);
 		intBuffer.position(0);
-		EGL10Impl.g3d.sync(() -> GL11.glTexEnviv(n, n2, intBuffer));
+		EGL10Impl.g3d.sync(() -> GL11.glTexEnviv(target, parameterName, intBuffer));
 	}
 
-	public synchronized void glTexEnviv(final int n, final int n2, final IntBuffer intBuffer) {
-		EGL10Impl.g3d.sync(() -> GL11.glTexEnviv(n, n2, intBuffer));
+	public synchronized void glTexEnviv(final int target, final int parameterName, final IntBuffer intBuffer) {
+		EGL10Impl.g3d.sync(() -> GL11.glTexEnviv(target, parameterName, intBuffer));
 	}
 
-	public synchronized void glTexEnvf(final int n, final int n2, final float n3) {
-		EGL10Impl.g3d.async(() -> GL11.glTexEnvf(n, n2, n3));
+	public synchronized void glTexEnvf(final int target, final int parameterName, final float parameter) {
+		EGL10Impl.g3d.async(() -> GL11.glTexEnvf(target, parameterName, parameter));
 	}
 
-	public synchronized void glTexEnvfv(final int n, final int n2, final float[] array, final int n3) {
+	public synchronized void glTexEnvfv(final int target, final int parameterName, final float[] parameters, final int offset) {
 		final int parameterCount;
 		final FloatBuffer floatBuffer;
-		(floatBuffer = BufferUtils.createFloatBuffer(parameterCount = GLConfiguration.getTexEnvParameterCount(n2))).put(array, n3, parameterCount);
+		(floatBuffer = BufferUtils.createFloatBuffer(parameterCount = GLConfiguration.getTexEnvParameterCount(parameterName))).put(parameters, offset, parameterCount);
 		floatBuffer.position(0);
-		EGL10Impl.g3d.sync(() -> GL11.glTexEnvfv(n, n2, floatBuffer));
+		EGL10Impl.g3d.sync(() -> GL11.glTexEnvfv(target, parameterName, floatBuffer));
 	}
 
-	public synchronized void glTexEnvfv(final int n, final int n2, final FloatBuffer floatBuffer) {
-		EGL10Impl.g3d.sync(() -> GL11.glTexEnvfv(n, n2, floatBuffer));
+	public synchronized void glTexEnvfv(final int target, final int parameterName, final FloatBuffer floatBuffer) {
+		EGL10Impl.g3d.sync(() -> GL11.glTexEnvfv(target, parameterName, floatBuffer));
 	}
 
-	public synchronized void glTexEnvx(final int n, final int n2, final int n3) {
-		this.glTexEnvi(n, n2, n3);
+	public synchronized void glTexEnvx(final int target, final int parameterName, final int parameter) {
+		this.glTexEnvi(target, parameterName, parameter);
 	}
 
-	public synchronized void glTexEnvxv(final int n, final int n2, final int[] array, final int n3) {
+	public synchronized void glTexEnvxv(final int target, final int parameterName, final int[] parameters, final int offset) {
 		final int parameterCount;
-		final FloatBuffer floatBuffer = BufferUtils.createFloatBuffer(parameterCount = GLConfiguration.getTexEnvParameterCount(n2));
+		final FloatBuffer floatBuffer = BufferUtils.createFloatBuffer(parameterCount = GLConfiguration.getTexEnvParameterCount(parameterName));
 		for (int i = 0; i < parameterCount; ++i) {
-			floatBuffer.put(array[n3 + i] / 65536.0f);
+			floatBuffer.put(parameters[offset + i] / 65536.0f);
 		}
 		floatBuffer.position(0);
-		EGL10Impl.g3d.sync(() -> GL11.glTexEnvfv(n, n2, floatBuffer));
+		EGL10Impl.g3d.sync(() -> GL11.glTexEnvfv(target, parameterName, floatBuffer));
 	}
 
-	public synchronized void glTexEnvxv(final int n, final int n2, final IntBuffer intBuffer) {
+	public synchronized void glTexEnvxv(final int target, final int parameterName, final IntBuffer intBuffer) {
 		final int parameterCount;
-		final FloatBuffer floatBuffer = BufferUtils.createFloatBuffer(parameterCount = GLConfiguration.getTexEnvParameterCount(n2));
+		final FloatBuffer floatBuffer = BufferUtils.createFloatBuffer(parameterCount = GLConfiguration.getTexEnvParameterCount(parameterName));
 		for (int i = 0; i < parameterCount; ++i) {
 			floatBuffer.put(intBuffer.get() / 65536.0f);
 		}
 		floatBuffer.position(0);
-		EGL10Impl.g3d.sync(() -> GL11.glTexEnvfv(n, n2, floatBuffer));
+		EGL10Impl.g3d.sync(() -> GL11.glTexEnvfv(target, parameterName, floatBuffer));
 	}
 
-	public synchronized void glTexImage2D(final int n, final int n2, final int n3, final int n4, final int n5, final int n6, final int n7, final int n8, final Buffer buffer) {
+	public synchronized void glTexImage2D(final int target, final int level, final int internalFormat, final int width, final int height, final int border, final int format, final int type, final Buffer buffer) {
 		if (buffer instanceof ByteBuffer) {
-			EGL10Impl.g3d.sync(() -> GL11.glTexImage2D(n, n2, n3, n4, n5, n6, n7, n8, (ByteBuffer) buffer));
+			EGL10Impl.g3d.sync(() -> GL11.glTexImage2D(target, level, internalFormat, width, height, border, format, type, (ByteBuffer) buffer));
 			return;
 		}
 		if (buffer instanceof ShortBuffer) {
-			EGL10Impl.g3d.sync(() -> GL11.glTexImage2D(n, n2, n3, n4, n5, n6, n7, n8, (ShortBuffer) buffer));
+			EGL10Impl.g3d.sync(() -> GL11.glTexImage2D(target, level, internalFormat, width, height, border, format, type, (ShortBuffer) buffer));
 			return;
 		}
 		if (buffer instanceof IntBuffer) {
-			EGL10Impl.g3d.sync(() -> GL11.glTexImage2D(n, n2, n3, n4, n5, n6, n7, n8, (IntBuffer) buffer));
+			EGL10Impl.g3d.sync(() -> GL11.glTexImage2D(target, level, internalFormat, width, height, border, format, type, (IntBuffer) buffer));
 			return;
 		}
 		if (buffer instanceof FloatBuffer) {
-			EGL10Impl.g3d.sync(() -> GL11.glTexImage2D(n, n2, n3, n4, n5, n6, n7, n8, (FloatBuffer) buffer));
+			EGL10Impl.g3d.sync(() -> GL11.glTexImage2D(target, level, internalFormat, width, height, border, format, type, (FloatBuffer) buffer));
 			return;
 		}
 		if (buffer instanceof DoubleBuffer) {
-			EGL10Impl.g3d.sync(() -> GL11.glTexImage2D(n, n2, n3, n4, n5, n6, n7, n8, (DoubleBuffer) buffer));
+			EGL10Impl.g3d.sync(() -> GL11.glTexImage2D(target, level, internalFormat, width, height, border, format, type, (DoubleBuffer) buffer));
 			return;
 		}
 	}
 
-	public synchronized void glTexParameterf(final int n, final int n2, final float n3) {
-		EGL10Impl.g3d.async(() -> GL11.glTexParameterf(n, n2, n3));
+	public synchronized void glTexParameterf(final int target, final int parameterName, final float parameter) {
+		EGL10Impl.g3d.async(() -> GL11.glTexParameterf(target, parameterName, parameter));
 	}
 
-	public synchronized void glTexParameterx(final int n, final int n2, final int n3) {
-		this.glTexParameterf(n, n2, n3);
+	public synchronized void glTexParameterx(final int target, final int parameterName, final int parameter) {
+		this.glTexParameterf(target, parameterName, parameter);
 	}
 
-	public synchronized void glTexParameterfv(final int n, final int n2, final float[] array, final int n3) {
+	public synchronized void glTexParameterfv(final int target, final int parameterName, final float[] parameters, final int offset) {
 		final int parameterCount;
 		final FloatBuffer floatBuffer;
-		(floatBuffer = BufferUtils.createFloatBuffer(parameterCount = GLConfiguration.getTexParameterCount(n2))).put(array, n3, parameterCount);
+		(floatBuffer = BufferUtils.createFloatBuffer(parameterCount = GLConfiguration.getTexParameterCount(parameterName))).put(parameters, offset, parameterCount);
 		floatBuffer.position(0);
-		EGL10Impl.g3d.sync(() -> GL11.glTexParameterfv(n, n2, floatBuffer));
+		EGL10Impl.g3d.sync(() -> GL11.glTexParameterfv(target, parameterName, floatBuffer));
 	}
 
-	public synchronized void glTexParameterfv(final int n, final int n2, final FloatBuffer floatBuffer) {
-		EGL10Impl.g3d.sync(() -> GL11.glTexParameterfv(n, n2, floatBuffer));
+	public synchronized void glTexParameterfv(final int target, final int parameterName, final FloatBuffer floatBuffer) {
+		EGL10Impl.g3d.sync(() -> GL11.glTexParameterfv(target, parameterName, floatBuffer));
 	}
 
-	public synchronized void glTexParameteri(final int n, final int n2, final int n3) {
-		EGL10Impl.g3d.async(() -> GL11.glTexParameteri(n, n2, n3));
+	public synchronized void glTexParameteri(final int target, final int parameterName, final int parameter) {
+		EGL10Impl.g3d.async(() -> GL11.glTexParameteri(target, parameterName, parameter));
 	}
 
-	public synchronized void glTexParameteriv(final int n, final int n2, final int[] array, final int n3) {
+	public synchronized void glTexParameteriv(final int target, final int parameterName, final int[] parameters, final int offset) {
 		final int parameterCount;
 		final IntBuffer intBuffer;
-		(intBuffer = BufferUtils.createIntBuffer(parameterCount = GLConfiguration.getTexParameterCount(n2))).put(array, n3, parameterCount);
+		(intBuffer = BufferUtils.createIntBuffer(parameterCount = GLConfiguration.getTexParameterCount(parameterName))).put(parameters, offset, parameterCount);
 		intBuffer.position(0);
-		EGL10Impl.g3d.sync(() -> GL11.glTexParameteriv(n, n2, intBuffer));
+		EGL10Impl.g3d.sync(() -> GL11.glTexParameteriv(target, parameterName, intBuffer));
 	}
 
-	public synchronized void glTexParameteriv(final int n, final int n2, final IntBuffer intBuffer) {
-		EGL10Impl.g3d.sync(() -> GL11.glTexParameteriv(n, n2, intBuffer));
+	public synchronized void glTexParameteriv(final int target, final int parameterName, final IntBuffer intBuffer) {
+		EGL10Impl.g3d.sync(() -> GL11.glTexParameteriv(target, parameterName, intBuffer));
 	}
 
-	public synchronized void glTexParameterxv(final int n, final int n2, final int[] array, final int n3) {
+	public synchronized void glTexParameterxv(final int target, final int parameterName, final int[] parameters, final int offset) {
 		final int parameterCount;
-		final FloatBuffer floatBuffer = BufferUtils.createFloatBuffer(parameterCount = GLConfiguration.getTexParameterCount(n2));
+		final FloatBuffer floatBuffer = BufferUtils.createFloatBuffer(parameterCount = GLConfiguration.getTexParameterCount(parameterName));
 		for (int i = 0; i < parameterCount; ++i) {
-			floatBuffer.put(array[n3 + i] / 65536.0f);
+			floatBuffer.put(parameters[offset + i] / 65536.0f);
 		}
 		floatBuffer.position(0);
-		EGL10Impl.g3d.sync(() -> GL11.glTexParameterfv(n, n2, floatBuffer));
+		EGL10Impl.g3d.sync(() -> GL11.glTexParameterfv(target, parameterName, floatBuffer));
 	}
 
-	public synchronized void glTexParameterxv(final int n, final int n2, final IntBuffer intBuffer) {
+	public synchronized void glTexParameterxv(final int target, final int parameterName, final IntBuffer intBuffer) {
 		final int parameterCount;
-		final FloatBuffer floatBuffer = BufferUtils.createFloatBuffer(parameterCount = GLConfiguration.getTexParameterCount(n2));
+		final FloatBuffer floatBuffer = BufferUtils.createFloatBuffer(parameterCount = GLConfiguration.getTexParameterCount(parameterName));
 		for (int i = 0; i < parameterCount; ++i) {
 			floatBuffer.put(intBuffer.get() / 65536.0f);
 		}
 		floatBuffer.position(0);
-		EGL10Impl.g3d.sync(() -> GL11.glTexParameterfv(n, n2, floatBuffer));
+		EGL10Impl.g3d.sync(() -> GL11.glTexParameterfv(target, parameterName, floatBuffer));
 	}
 
-	public synchronized void glTexSubImage2D(final int n, final int n2, final int n3, final int n4, final int n5, final int n6, final int n7, final int n8, final Buffer buffer) {
+	public synchronized void glTexSubImage2D(final int target, final int level, final int xOffset, final int yOffset, final int width, final int height, final int format, final int type, final Buffer buffer) {
 		if (buffer instanceof ByteBuffer) {
-			EGL10Impl.g3d.sync(() -> GL11.glTexSubImage2D(n, n2, n3, n4, n5, n6, n7, n8, (ByteBuffer) buffer));
+			EGL10Impl.g3d.sync(() -> GL11.glTexSubImage2D(target, level, xOffset, yOffset, width, height, format, type, (ByteBuffer) buffer));
 			return;
 		}
 		if (buffer instanceof ShortBuffer) {
-			EGL10Impl.g3d.sync(() -> GL11.glTexSubImage2D(n, n2, n3, n4, n5, n6, n7, n8, (ShortBuffer) buffer));
+			EGL10Impl.g3d.sync(() -> GL11.glTexSubImage2D(target, level, xOffset, yOffset, width, height, format, type, (ShortBuffer) buffer));
 			return;
 		}
 		if (buffer instanceof IntBuffer) {
-			EGL10Impl.g3d.sync(() -> GL11.glTexSubImage2D(n, n2, n3, n4, n5, n6, n7, n8, (IntBuffer) buffer));
+			EGL10Impl.g3d.sync(() -> GL11.glTexSubImage2D(target, level, xOffset, yOffset, width, height, format, type, (IntBuffer) buffer));
 		}
 	}
 
-	public synchronized void glTranslatef(final float n, final float n2, final float n3) {
-		EGL10Impl.g3d.async(() -> GL11.glTranslatef(n, n2, n3));
+	public synchronized void glTranslatef(final float x, final float y, final float z) {
+		EGL10Impl.g3d.async(() -> GL11.glTranslatef(x, y, z));
 	}
 
-	public synchronized void glTranslatex(final int n, final int n2, final int n3) {
-		EGL10Impl.g3d.async(() -> GL11.glTranslatef(n / 65536.0f, n2 / 65536.0f, n3 / 65536.0f));
+	public synchronized void glTranslatex(final int x, final int y, final int z) {
+		EGL10Impl.g3d.async(() -> GL11.glTranslatef(x / 65536.0f, y / 65536.0f, z / 65536.0f));
 	}
 
-	public synchronized void glVertexPointer(final int n, final int n2, final int n3, final Buffer buffer) {
-		EGL10Impl.g3d.sync(() -> GL11.glVertexPointer(n, n2, n3, MemoryUtil.memAddress(buffer)));
+	public synchronized void glVertexPointer(final int size, final int type, final int stride, final Buffer buffer) {
+		EGL10Impl.g3d.sync(() -> GL11.glVertexPointer(size, type, stride, MemoryUtil.memAddress(buffer)));
 	}
 
-	public synchronized void glViewport(final int n, final int n2, final int n3, final int n4) {
-		EGL10Impl.g3d.async(() -> GL11.glViewport(n, n2, n3, n4));
+	public synchronized void glViewport(final int x, final int y, final int width, final int height) {
+		EGL10Impl.g3d.async(() -> GL11.glViewport(x, y, width, height));
 	}
 
-	public synchronized int glQueryMatrixxOES(final int[] array, final int n, final int[] array2, final int n2) {
+	public synchronized int glQueryMatrixxOES(final int[] mantissa, final int mantissaOffset, final int[] exponent, final int exponentOffset) {
 		System.out.println("GL10Ext.glQueryMatrixxOES is not implemented.");
 		return 0;
 	}

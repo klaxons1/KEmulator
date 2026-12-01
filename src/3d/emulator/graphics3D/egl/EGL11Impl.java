@@ -8,7 +8,7 @@ import javax.microedition.khronos.egl.EGLSurface;
  * EGL11
  */
 public final class EGL11Impl extends EGL10Impl implements EGL11 {
-	public final synchronized boolean eglSurfaceAttrib(final EGLDisplay eglDisplay, final EGLSurface eglSurface, final int n, final int n2) {
+	public final synchronized boolean eglSurfaceAttrib(final EGLDisplay eglDisplay, final EGLSurface eglSurface, final int attribute, final int value) {
 		if (eglDisplay == null) {
 			throw new IllegalArgumentException("display == null");
 		}
@@ -18,7 +18,7 @@ public final class EGL11Impl extends EGL10Impl implements EGL11 {
 		return true;
 	}
 
-	public final synchronized boolean eglBindTexImage(final EGLDisplay eglDisplay, final EGLSurface eglSurface, final int n) {
+	public final synchronized boolean eglBindTexImage(final EGLDisplay eglDisplay, final EGLSurface eglSurface, final int buffer) {
 		if (eglDisplay == null) {
 			throw new IllegalArgumentException("display == null");
 		}
@@ -28,7 +28,7 @@ public final class EGL11Impl extends EGL10Impl implements EGL11 {
 		return true;
 	}
 
-	public final synchronized boolean eglReleaseTexImage(final EGLDisplay eglDisplay, final EGLSurface eglSurface, final int n) {
+	public final synchronized boolean eglReleaseTexImage(final EGLDisplay eglDisplay, final EGLSurface eglSurface, final int buffer) {
 		if (eglDisplay == null) {
 			throw new IllegalArgumentException("display == null");
 		}
@@ -38,7 +38,7 @@ public final class EGL11Impl extends EGL10Impl implements EGL11 {
 		return true;
 	}
 
-	public final synchronized boolean eglSwapInterval(final EGLDisplay eglDisplay, final int n) {
+	public final synchronized boolean eglSwapInterval(final EGLDisplay eglDisplay, final int interval) {
 		if (eglDisplay == null) {
 			throw new IllegalArgumentException("display == null");
 		}

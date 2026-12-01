@@ -201,11 +201,11 @@ public final class MeshMorph {
 		}
 	}
 
-	private void setMorphVB(VertexBuffer vb) {
-		morphed = (VertexBuffer) vb.duplicate();
+	private void setMorphVB(VertexBuffer vertexBuffer) {
+		morphed = (VertexBuffer) vertexBuffer.duplicate();
 
-		if (vb.getPositions((float[]) null) != null) {
-			positions = (VertexArray) vb.getPositions(tmpScaleBias).duplicate();
+		if (vertexBuffer.getPositions((float[]) null) != null) {
+			positions = (VertexArray) vertexBuffer.getPositions(tmpScaleBias).duplicate();
 
 			tmp[0] = tmpScaleBias[1];
 			tmp[1] = tmpScaleBias[2];
@@ -216,15 +216,15 @@ public final class MeshMorph {
 			positions = null;
 		}
 
-		if (vb.getNormals() != null) {
-			normals = (VertexArray) vb.getNormals().duplicate();
+		if (vertexBuffer.getNormals() != null) {
+			normals = (VertexArray) vertexBuffer.getNormals().duplicate();
 			morphed.setNormals(normals);
 		} else {
 			normals = null;
 		}
 
-		if (vb.getColors() != null) {
-			colors = (VertexArray) vb.getColors().duplicate();
+		if (vertexBuffer.getColors() != null) {
+			colors = (VertexArray) vertexBuffer.getColors().duplicate();
 			morphed.setColors(colors);
 		} else {
 			colors = null;
@@ -233,8 +233,8 @@ public final class MeshMorph {
 		uvms = new VertexArray[Emulator3D.NumTextureUnits];
 
 		for (int i = 0; i < uvms.length; ++i) {
-			if (vb.getTexCoords(i, (float[]) null) != null) {
-				uvms[i] = (VertexArray) vb.getTexCoords(i, tmpScaleBias).duplicate();
+			if (vertexBuffer.getTexCoords(i, (float[]) null) != null) {
+				uvms[i] = (VertexArray) vertexBuffer.getTexCoords(i, tmpScaleBias).duplicate();
 
 				tmp[0] = tmpScaleBias[1];
 				tmp[1] = tmpScaleBias[2];
@@ -247,10 +247,10 @@ public final class MeshMorph {
 		}
 	}
 
-	private void setSkinVB(VertexBuffer vb) {
-		morphed = (VertexBuffer) vb.duplicate();
+	private void setSkinVB(VertexBuffer vertexBuffer) {
+		morphed = (VertexBuffer) vertexBuffer.duplicate();
 
-		int vertexCount = vb.getPositions((float[]) null).getVertexCount();
+		int vertexCount = vertexBuffer.getPositions((float[]) null).getVertexCount();
 		if (positions == null || positions.getVertexCount() != vertexCount) {
 			positions = new VertexArray(vertexCount, 3, 2);
 		}
@@ -260,8 +260,8 @@ public final class MeshMorph {
 			tmpPositions = new float[vertexCount * 3];
 		}
 
-		if (vb.getNormals() != null) {
-			vertexCount = vb.getNormals().getVertexCount();
+		if (vertexBuffer.getNormals() != null) {
+			vertexCount = vertexBuffer.getNormals().getVertexCount();
 			if (normals == null || normals.getVertexCount() != vertexCount) {
 				normals = new VertexArray(vertexCount, 3, 2);
 			}

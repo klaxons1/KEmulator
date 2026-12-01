@@ -444,24 +444,24 @@ class Loader {
 			if ((material & 0xFC09) != 0) {
 				throw new RuntimeException("Unexpected material: " + material);
 			}
-			int a = readUBits(vertexIndexBits);
-			int b = readUBits(vertexIndexBits);
-			int c = readUBits(vertexIndexBits);
-			if (a >= numVertex || b >= numVertex || c >= numVertex) {
+			int vertexA = readUBits(vertexIndexBits);
+			int vertexB = readUBits(vertexIndexBits);
+			int vertexC = readUBits(vertexIndexBits);
+			if (vertexA >= numVertex || vertexB >= numVertex || vertexC >= numVertex) {
 				throw new IOException("Format error: indices greatest or equal num vertices");
 			}
 			int colorId = readUBits(colorIdBits) * 3;
-			byte R = colors[colorId++];
-			byte G = colors[colorId++];
-			byte B = colors[colorId];
+			byte red = colors[colorId++];
+			byte green = colors[colorId++];
+			byte blue = colors[colorId];
 			byte light = (byte) ((material & Model.Polygon.LIGHTING) >> 5);
 			byte specular = (byte) ((material & Model.Polygon.SPECULAR) >> 6);
 			byte[] materialData = {
-					R, G, B, light, specular,
-					R, G, B, light, specular,
-					R, G, B, light, specular,
+					red, green, blue, light, specular,
+					red, green, blue, light, specular,
+					red, green, blue, light, specular,
 			};
-			final Model.Polygon polygon = new Model.Polygon(material, materialData, a, b, c);
+			final Model.Polygon polygon = new Model.Polygon(material, materialData, vertexA, vertexB, vertexC);
 			polygonsC[i] = polygon;
 		}
 
@@ -470,28 +470,28 @@ class Loader {
 			if ((material & 0xFC09) != 0) {
 				throw new RuntimeException("Unexpected material: " + material);
 			}
-			int a = readUBits(vertexIndexBits);
-			int b = readUBits(vertexIndexBits);
-			int c = readUBits(vertexIndexBits);
-			int d = readUBits(vertexIndexBits);
-			if (a >= numVertex || b >= numVertex || c >= numVertex || d >= numVertex) {
+			int vertexA = readUBits(vertexIndexBits);
+			int vertexB = readUBits(vertexIndexBits);
+			int vertexC = readUBits(vertexIndexBits);
+			int vertexD = readUBits(vertexIndexBits);
+			if (vertexA >= numVertex || vertexB >= numVertex || vertexC >= numVertex || vertexD >= numVertex) {
 				throw new IOException("Format error: indices greatest or equal num vertices");
 			}
 			int colorId = readUBits(colorIdBits) * 3;
-			byte R = colors[colorId++];
-			byte G = colors[colorId++];
-			byte B = colors[colorId];
+			byte red = colors[colorId++];
+			byte green = colors[colorId++];
+			byte blue = colors[colorId];
 			byte light = (byte) ((material & Model.Polygon.LIGHTING) >> 5);
 			byte specular = (byte) ((material & Model.Polygon.SPECULAR) >> 6);
 			byte[] materialData = {
-					R, G, B, light, specular,
-					R, G, B, light, specular,
-					R, G, B, light, specular,
-					R, G, B, light, specular,
-					R, G, B, light, specular,
-					R, G, B, light, specular,
+					red, green, blue, light, specular,
+					red, green, blue, light, specular,
+					red, green, blue, light, specular,
+					red, green, blue, light, specular,
+					red, green, blue, light, specular,
+					red, green, blue, light, specular,
 			};
-			final Model.Polygon polygon = new Model.Polygon(material, materialData, a, b, c, c, b, d);
+			final Model.Polygon polygon = new Model.Polygon(material, materialData, vertexA, vertexB, vertexC, vertexC, vertexB, vertexD);
 			polygonsC[i] = polygon;
 		}
 	}
@@ -504,20 +504,20 @@ class Loader {
 			if ((material & 0xFFF9) != 0) {
 				throw new IOException("Unexpected material: " + material);
 			}
-			int a = readUShort();
-			int b = readUShort();
-			int c = readUShort();
-			if (a >= numVertices || b >= numVertices || c >= numVertices) {
+			int vertexA = readUShort();
+			int vertexB = readUShort();
+			int vertexC = readUShort();
+			if (vertexA >= numVertices || vertexB >= numVertices || vertexC >= numVertices) {
 				throw new IOException("Format error: indices greatest or equal num vertices");
 			}
-			int mat = (material & 4) << 2 | (material & 2) >> 1;
-			byte transparent = (byte) (mat & Model.Polygon.TRANSPARENT);
+			int materialFlags = (material & 4) << 2 | (material & 2) >> 1;
+			byte transparent = (byte) (materialFlags & Model.Polygon.TRANSPARENT);
 			byte[] texCoords = new byte[]{
 					readByte(), readByte(), 1, 0, transparent,
 					readByte(), readByte(), 1, 0, transparent,
 					readByte(), readByte(), 1, 0, transparent,
 			};
-			polygons[i] = new Model.Polygon(mat, texCoords, a, b, c);
+			polygons[i] = new Model.Polygon(materialFlags, texCoords, vertexA, vertexB, vertexC);
 		}
 
 		for (int i = numPolyT3, len = polygons.length; i < len; i++) {
@@ -525,11 +525,11 @@ class Loader {
 			if ((material & 0xFFF8) != 0 || (material & 1) == 0) {
 				throw new IOException("Unexpected material: " + material);
 			}
-			int a = readUShort();
-			int b = readUShort();
-			int c = readUShort();
-			int d = readUShort();
-			if (a >= numVertices || b >= numVertices || c >= numVertices || d >= numVertices) {
+			int vertexA = readUShort();
+			int vertexB = readUShort();
+			int vertexC = readUShort();
+			int vertexD = readUShort();
+			if (vertexA >= numVertices || vertexB >= numVertices || vertexC >= numVertices || vertexD >= numVertices) {
 				throw new IOException("Format error: indices greatest or equal num vertices");
 			}
 			byte uA = readByte();
@@ -540,8 +540,8 @@ class Loader {
 			byte vC = readByte();
 			byte uD = readByte();
 			byte vD = readByte();
-			int mat = (material & 4) << 2 | (material & 2) >> 1;
-			byte transparent = (byte) (mat & Model.Polygon.TRANSPARENT);
+			int materialFlags = (material & 4) << 2 | (material & 2) >> 1;
+			byte transparent = (byte) (materialFlags & Model.Polygon.TRANSPARENT);
 			byte[] texCoords = new byte[]{
 					uA, vA, 1, 0, transparent,
 					uB, vB, 1, 0, transparent,
@@ -550,7 +550,7 @@ class Loader {
 					uB, vB, 1, 0, transparent,
 					uD, vD, 1, 0, transparent,
 			};
-			polygons[i] = new Model.Polygon(mat, texCoords, a, b, c, c, b, d);
+			polygons[i] = new Model.Polygon(materialFlags, texCoords, vertexA, vertexB, vertexC, vertexC, vertexB, vertexD);
 		}
 	}
 
@@ -564,10 +564,10 @@ class Loader {
 			if ((material & 0xFF88) != 0) {
 				throw new IOException("Unexpected material: " + material);
 			}
-			int a = readUBits(vertexIdxSize);
-			int b = readUBits(vertexIdxSize);
-			int c = readUBits(vertexIdxSize);
-			if (a >= numVertex || b >= numVertex || c >= numVertex) {
+			int vertexA = readUBits(vertexIdxSize);
+			int vertexB = readUBits(vertexIdxSize);
+			int vertexC = readUBits(vertexIdxSize);
+			if (vertexA >= numVertex || vertexB >= numVertex || vertexC >= numVertex) {
 				throw new IOException("Format error: indices greatest or equal num vertices");
 			}
 			byte transparent = (byte) (material & Model.Polygon.TRANSPARENT);
@@ -578,7 +578,7 @@ class Loader {
 					(byte) readUBits(7), (byte) readUBits(7), light, specular, transparent,
 					(byte) readUBits(7), (byte) readUBits(7), light, specular, transparent,
 			};
-			polygons[i] = new Model.Polygon(material, texCoords, a, b, c);
+			polygons[i] = new Model.Polygon(material, texCoords, vertexA, vertexB, vertexC);
 		}
 
 		for (int i = numTriangles, len = polygons.length; i < len; i++) {
@@ -586,11 +586,11 @@ class Loader {
 			if ((material & 0xFF88) != 0) {
 				throw new RuntimeException("Unexpected material: " + material);
 			}
-			int a = readUBits(vertexIdxSize);
-			int b = readUBits(vertexIdxSize);
-			int c = readUBits(vertexIdxSize);
-			int d = readUBits(vertexIdxSize);
-			if (a >= numVertex || b >= numVertex || c >= numVertex || d >= numVertex) {
+			int vertexA = readUBits(vertexIdxSize);
+			int vertexB = readUBits(vertexIdxSize);
+			int vertexC = readUBits(vertexIdxSize);
+			int vertexD = readUBits(vertexIdxSize);
+			if (vertexA >= numVertex || vertexB >= numVertex || vertexC >= numVertex || vertexD >= numVertex) {
 				throw new RuntimeException("Format error: indices greatest or equal num vertices");
 			}
 			byte uA = (byte) readUBits(7);
@@ -613,7 +613,7 @@ class Loader {
 					uB, vB, light, specular, transparent,
 					uD, vD, light, specular, transparent,
 			};
-			polygons[i] = new Model.Polygon(material, texCoords, a, b, c, c, b, d);
+			polygons[i] = new Model.Polygon(material, texCoords, vertexA, vertexB, vertexC, vertexC, vertexB, vertexD);
 		}
 	}
 
@@ -632,10 +632,10 @@ class Loader {
 			int material = readUBits(materialBits);
 			if ((material & 0xFC08) != 0)
 				throw new IOException("Unexpected material: " + material);
-			int a = readUBits(vertexIndexBits);
-			int b = readUBits(vertexIndexBits);
-			int c = readUBits(vertexIndexBits);
-			if (a >= numVertex || b >= numVertex || c >= numVertex) {
+			int vertexA = readUBits(vertexIndexBits);
+			int vertexB = readUBits(vertexIndexBits);
+			int vertexC = readUBits(vertexIndexBits);
+			if (vertexA >= numVertex || vertexB >= numVertex || vertexC >= numVertex) {
 				throw new IOException("Format error: indices greatest or equal num vertices");
 			}
 
@@ -647,18 +647,18 @@ class Loader {
 					(byte) readUBits(uvBits), (byte) readUBits(uvBits), light, specular, transparent,
 					(byte) readUBits(uvBits), (byte) readUBits(uvBits), light, specular, transparent,
 			};
-			polygons[i] = new Model.Polygon(material, texCoords, a, b, c);
+			polygons[i] = new Model.Polygon(material, texCoords, vertexA, vertexB, vertexC);
 		}
 
 		for (int i = numTriangles, len = polygons.length; i < len; i++) {
 			int material = readUBits(materialBits);
 			if ((material & 0xFC08) != 0)
 				throw new IOException("Unexpected material: " + material);
-			int a = readUBits(vertexIndexBits);
-			int b = readUBits(vertexIndexBits);
-			int c = readUBits(vertexIndexBits);
-			int d = readUBits(vertexIndexBits);
-			if (a >= numVertex || b >= numVertex || c >= numVertex || d >= numVertex) {
+			int vertexA = readUBits(vertexIndexBits);
+			int vertexB = readUBits(vertexIndexBits);
+			int vertexC = readUBits(vertexIndexBits);
+			int vertexD = readUBits(vertexIndexBits);
+			if (vertexA >= numVertex || vertexB >= numVertex || vertexC >= numVertex || vertexD >= numVertex) {
 				throw new IOException("Format error: indices greatest or equal num vertices");
 			}
 
@@ -682,7 +682,7 @@ class Loader {
 					uB, vB, light, specular, transparent,
 					uD, vD, light, specular, transparent,
 			};
-			polygons[i] = new Model.Polygon(material, texCoords, a, b, c, c, b, d);
+			polygons[i] = new Model.Polygon(material, texCoords, vertexA, vertexB, vertexC, vertexC, vertexB, vertexD);
 		}
 	}
 
@@ -953,8 +953,8 @@ class Loader {
 		cached = 0;
 	}
 
-	private void skip(int n) throws EOFException {
-		if (pos + n > length) throw new EOFException();
-		pos += n;
+	private void skip(int byteCount) throws EOFException {
+		if (pos + byteCount > length) throw new EOFException();
+		pos += byteCount;
 	}
 }

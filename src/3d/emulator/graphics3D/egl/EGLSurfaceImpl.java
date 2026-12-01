@@ -12,7 +12,7 @@ public final class EGLSurfaceImpl extends EGLSurface {
 	private int id;
 	private Graphics graphics;
 
-	private EGLSurfaceImpl(final int id, final int n, final int n2) {
+	private EGLSurfaceImpl(final int id, final int width, final int height) {
 		super();
 		synchronized (EGLSurfaceImpl.surfacesById) {
 			this.id = id;
@@ -20,18 +20,18 @@ public final class EGLSurfaceImpl extends EGLSurface {
 		}
 	}
 
-	public static EGLSurfaceImpl getOrCreate(final int n, final int n2, final int n3) {
+	public static EGLSurfaceImpl getOrCreate(final int id, final int width, final int height) {
 		synchronized (EGLSurfaceImpl.surfacesById) {
-			final EGLSurfaceImpl value;
-			if ((value = (EGLSurfaceImpl) EGLSurfaceImpl.surfacesById.get(new Integer(n))) == null) {
-				return new EGLSurfaceImpl(n, n2, n3);
+			final EGLSurfaceImpl surface;
+			if ((surface = (EGLSurfaceImpl) EGLSurfaceImpl.surfacesById.get(new Integer(id))) == null) {
+				return new EGLSurfaceImpl(id, width, height);
 			}
-			return value;
+			return surface;
 		}
 	}
 
-	public static EGLSurfaceImpl getOrCreate(final int n) {
-		return getOrCreate(n, -1, -1);
+	public static EGLSurfaceImpl getOrCreate(final int id) {
+		return getOrCreate(id, -1, -1);
 	}
 
 	public final String toString() {

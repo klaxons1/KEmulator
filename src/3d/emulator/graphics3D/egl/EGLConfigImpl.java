@@ -18,19 +18,19 @@ public final class EGLConfigImpl extends EGLConfig {
 		}
 	}
 
-	public static EGLConfigImpl getOrCreate(final int n) {
+	public static EGLConfigImpl getOrCreate(final int id) {
 		synchronized (EGLConfigImpl.configsById) {
-			final EGLConfigImpl value;
-			if ((value = (EGLConfigImpl) EGLConfigImpl.configsById.get(new Integer(n))) == null) {
-				return new EGLConfigImpl(n);
+			final EGLConfigImpl config;
+			if ((config = (EGLConfigImpl) EGLConfigImpl.configsById.get(new Integer(id))) == null) {
+				return new EGLConfigImpl(id);
 			}
-			return value;
+			return config;
 		}
 	}
 
-	public static int copyConfigsAndGetCount(final EGLConfig[] array) {
-		if (array != null) {
-			EGLConfigImpl.configsById.values().toArray(array);
+	public static int copyConfigsAndGetCount(final EGLConfig[] configs) {
+		if (configs != null) {
+			EGLConfigImpl.configsById.values().toArray(configs);
 		}
 		return EGLConfigImpl.configsById.values().size();
 	}
