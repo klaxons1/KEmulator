@@ -47,6 +47,7 @@ public final class Watcher extends SelectionAdapter implements Runnable, Dispose
 	private long lastShellResizeEvent;
 	private Shell parentShell;
 	private boolean attachedToParent;
+	private WatcherColorPicker colorPicker;
 
 	public static final String SHELL_TYPE = "WATCHER";
 
@@ -601,6 +602,7 @@ public final class Watcher extends SelectionAdapter implements Runnable, Dispose
 					final String s = (!Modifier.isStatic(((Field) field).getModifiers()) && c.getInstance() == null) ? "" : ClassTypes.getFieldValue(c.getInstance(), (Field) field, hex);
 					final TreeItem item = this.tree.getItem(n++);
 					item.setText(1, s);
+					updateColorSwatch(item, c.getInstance(), (Field) field);
 					this.fillArraySubtree(ClassTypes.getFieldValue(c.getInstance(), (Field) field), item);
 				} else {
 					TreeItem item = this.tree.getItem(n++);
@@ -612,6 +614,51 @@ public final class Watcher extends SelectionAdapter implements Runnable, Dispose
 		} catch (Exception ignored) {
 		}
 		this.updateInProgress = false;
+	}
+
+	private void updateColorSwatch(TreeItem item, Object target, Field field) {
+		WatcherColorField colorField = WatcherColorField.forField(target, field);
+		if (colorField == null) return;
+		int value = colorField.get();
+		if (Integer.valueOf(value).equals(item.getData("colorSwatchValue"))) return;
+		Image image = new Image(display, 18, 14);
+		org.eclipse.swt.graphics.GC gc = new org.eclipse.swt.graphics.GC(image);
+		try {
+			WatcherColorPicker.paintSwatch(gc, image.getBounds(), value, colorField.hasAlpha);
+		} finally {
+			gc.dispose();
+		}
+		Image previous = (Image) item.getData("colorSwatch");
+		if (previous == null) {
+			item.addListener(SWT.Dispose, e -> {
+				Image swatch = (Image) item.getData("colorSwatch");
+				if (swatch != null && !swatch.isDisposed()) swatch.dispose();
+			});
+		}
+		item.setImage(1, image);
+		item.setData("colorSwatch", image);
+		item.setData("colorSwatchValue", value);
+		if (previous != null) previous.dispose();
+	}
+
+	private boolean isColorSwatchAt(MouseEvent event) {
+		TreeItem item = tree.getItem(new Point(event.x, event.y));
+		return item != null && item.getImage(1) != null && item.getImageBounds(1).contains(event.x, event.y);
+	}
+
+	private void openColorPicker(MouseEvent event) {
+		TreeItem item = tree.getItem(new Point(event.x, event.y));
+		if (item == null || !(item.getData() instanceof Field)) return;
+		Instance watched = getWatched();
+		if (watched == null) return;
+		WatcherColorField field = WatcherColorField.forField(watched.getInstance(), (Field) item.getData());
+		if (field == null) return;
+		if (colorPicker != null && colorPicker.isOpen()) {
+			colorPicker.activate();
+			return;
+		}
+		colorPicker = new WatcherColorPicker(this, shell, field);
+		colorPicker.open();
 	}
 
 	private void fillArraySubtree(final Object o, final TreeItem treeItem) {
@@ -694,16 +741,18 @@ public final class Watcher extends SelectionAdapter implements Runnable, Dispose
 		tree.setLayoutData(treeLayout);
 
 		if (this.type != WatcherType.Profiler) {
-			tree.setToolTipText("Right click: open watcher\nDouble click: edit value");
+			tree.setToolTipText("Right click: open watcher\nDouble click: edit value\nClick color swatch: edit color");
 			tree.addMouseListener(new MouseAdapter() {
 				public void mouseDown(final MouseEvent mouseEvent) {
-					if (mouseEvent.button == 3) {
+					if (mouseEvent.button == 1 && isColorSwatchAt(mouseEvent)) {
+						openColorPicker(mouseEvent);
+					} else if (mouseEvent.button == 3) {
 						openWatcherForSelected();
 					}
 				}
 
 				public void mouseDoubleClick(final MouseEvent mouseEvent) {
-					startFieldEditingForSelected();
+					if (!isColorSwatchAt(mouseEvent)) startFieldEditingForSelected();
 				}
 			});
 		}
