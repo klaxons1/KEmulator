@@ -178,17 +178,17 @@ public class BridgeFrontend implements IEmulatorFrontend {
 
 	@Override
 	public IFont newFont(int face, int size, int style) {
-		return new FontAWT(this.iproperty.getDefaultFontName(), size, style, false);
+		return FontAWT.getCached(this.iproperty.getDefaultFontName(), size, style, false);
 	}
 
 	@Override
 	public IFont newCustomFont(int face, int size, int style, boolean height) {
-		return new FontAWT(this.iproperty.getDefaultFontName(), size, style, height);
+		return FontAWT.getCached(this.iproperty.getDefaultFontName(), size, style, height);
 	}
 
 	@Override
 	public IFont newFont(String name, int size, int style) {
-		return new FontAWT(name, size, style, false);
+		return FontAWT.getCached(name, size, style, false);
 	}
 
 	@Override

@@ -42,6 +42,7 @@ import java.util.Calendar;
 import java.util.Locale;
 import java.util.Random;
 import java.util.Vector;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 public final class EmulatorScreen implements
 		IScreen, Runnable, PaintListener, DisposeListener,
@@ -406,27 +407,29 @@ public final class EmulatorScreen implements
 		win = Utils.win;
 		if (win) {
 			poller = new Win32KeyboardPoller(this);
-			new Thread("KEmulator keyboard poll thread") {
-				boolean b;
-
-				public void run() {
-					try {
-						if (b) {
-							if (poller != null) poller.pollKeyboard(canvas);
-							Controllers.poll();
-							return;
-						}
-						b = true;
-						while (shell != null && !shell.isDisposed()) {
-							display.asyncExec(this);
-							Thread.sleep(10);
-						}
-					} catch (Exception e) {
-						System.err.println("Exception in keyboard poll thread");
-						e.printStackTrace();
-					}
+			AtomicBoolean pollQueued = new AtomicBoolean();
+			Runnable pollTask = () -> {
+				try {
+					if (poller != null) poller.pollKeyboard(canvas);
+					Controllers.poll();
+				} catch (Exception e) {
+					System.err.println("Exception in keyboard poll task");
+					e.printStackTrace();
+				} finally {
+					pollQueued.set(false);
 				}
-			}.start();
+			};
+			new Thread(() -> {
+				try {
+					while (shell != null && !shell.isDisposed()) {
+						if (pollQueued.compareAndSet(false, true)) display.asyncExec(pollTask);
+						Thread.sleep(10);
+					}
+				} catch (Exception e) {
+					System.err.println("Exception in keyboard poll thread");
+					e.printStackTrace();
+				}
+			}, "KEmulator keyboard poll thread").start();
 		}
 		try {
 			while (this.shell != null && !this.shell.isDisposed()) {

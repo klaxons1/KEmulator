@@ -191,7 +191,7 @@ public final class SWTFrontend implements IEmulatorFrontend {
 			return f;
 		}
 		if (Settings.g2d == 1) {
-			return new FontAWT(name, size, style, false);
+			return FontAWT.getCached(name, size, style, false);
 		}
 		return null;
 	}
@@ -200,8 +200,8 @@ public final class SWTFrontend implements IEmulatorFrontend {
 		return newFont(getFontName(face), style, size, height);
 	}
 
-	public final IFont newFont(String name, int style, int pixelSize) {
-		return newFont(name, style, pixelSize, false);
+	public final IFont newFont(String name, int size, int style) {
+		return newFont(name, style, size, false);
 	}
 
 	private IFont newFont(String name, int style, int size, boolean height) {
@@ -213,7 +213,7 @@ public final class SWTFrontend implements IEmulatorFrontend {
 			return f;
 		}
 		if (Settings.g2d == 1) {
-			return new FontAWT(name, size, style, height);
+			return FontAWT.getCached(name, size, style, height);
 		}
 		return null;
 	}

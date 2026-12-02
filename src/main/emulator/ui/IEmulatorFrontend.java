@@ -27,7 +27,7 @@ public interface IEmulatorFrontend {
 
 	IFont newCustomFont(int face, final int size, final int style, boolean height);
 
-	IFont newFont(String name, int style, int pixelSize);
+	IFont newFont(String name, int size, int style);
 
 	IFont loadFont(InputStream inputStream, int size) throws IOException;
 

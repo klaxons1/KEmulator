@@ -5,6 +5,7 @@ package emulator.ui.swt;
 
 import emulator.ReflectUtil;
 import emulator.Utils;
+import org.eclipse.swt.SWT;
 import org.eclipse.swt.widgets.Canvas;
 import org.eclipse.swt.widgets.Shell;
 
@@ -12,83 +13,77 @@ import java.lang.reflect.Method;
 
 public class Win32KeyboardPoller {
 
-	private EmulatorScreen screen;
-
+	private static final boolean[] MAIN_KEYS = supportedKeys(false);
+	private static final boolean[] M3G_KEYS = supportedKeys(true);
+	private final EmulatorScreen screen;
+	private final KeyboardStateTracker keyboard = new KeyboardStateTracker();
+	private final KeyboardStateTracker.KeyStateReader keyStateReader;
 	private long lastPollTime;
-	boolean win = Utils.win;
-	private final boolean[] lastKeyboardButtonStates = new boolean[256];
-	private final boolean[] keyboardButtonStates = new boolean[lastKeyboardButtonStates.length];
-	private final long[] keyboardButtonDownTimes = new long[keyboardButtonStates.length];
-	private final long[] keyboardButtonHoldTimes = new long[keyboardButtonStates.length];
-	private static Class win32OS;
-	private static Method win32OSGetKeyState;
-	private static Class user32;
 
 	public Win32KeyboardPoller(EmulatorScreen screen) {
 		this.screen = screen;
+		keyStateReader = Utils.win ? createKeyStateReader() : null;
+	}
+
+	private static KeyboardStateTracker.KeyStateReader createKeyStateReader() {
 		try {
-			if (win32OS == null) {
-				win32OS = Class.forName("org.eclipse.swt.internal.win32.OS");
-			}
-			if (win32OSGetKeyState == null) {
-				win32OSGetKeyState = ReflectUtil.getMethod(win32OS, "GetAsyncKeyState", int.class);
-			}
-			if (user32 == null) {
-				user32 = Class.forName("com.sun.jna.platform.win32.User32");
-			}
+			Class<?> os = Class.forName("org.eclipse.swt.internal.win32.OS");
+			Method method = ReflectUtil.getMethod(os, "GetAsyncKeyState", int.class);
+			if (method != null) return key -> (Short) method.invoke(null, key);
 		} catch (Throwable ignored) {}
+		try {
+			return new JnaKeyStateReader();
+		} catch (Throwable e) {
+			System.err.println("Unable to initialize Windows keyboard polling: " + e);
+			return null;
+		}
+	}
+
+	private static final class JnaKeyStateReader implements KeyboardStateTracker.KeyStateReader {
+		private final com.sun.jna.platform.win32.User32 user32 = com.sun.jna.platform.win32.User32.INSTANCE;
+
+		public short get(int key) {
+			return user32.GetAsyncKeyState(key);
+		}
 	}
 
 	public synchronized void pollKeyboard(Canvas canvas) {
-		if (!win || canvas == null || canvas.isDisposed()) return;
-		long now = System.currentTimeMillis();
-		Shell shell = canvas.getShell();
-		if (now - lastPollTime < 10) return;
+		if (!Utils.win || canvas == null || canvas.isDisposed()) return;
+		long now = System.nanoTime();
+		if (lastPollTime != 0 && now - lastPollTime < 10_000_000L) return;
 		lastPollTime = now;
-
-		final boolean active = canvas.getDisplay().getActiveShell() == shell &&
-				shell.isVisible() &&
-				canvas.isFocusControl();
-//		if (!active) return;
+		Shell shell = canvas.getShell();
+		boolean active = keyStateReader != null && canvas.getDisplay().getActiveShell() == shell &&
+				shell.isVisible() && canvas.isFocusControl();
 		try {
-
-			for (int i = 0; i < keyboardButtonStates.length; i++) {
-				lastKeyboardButtonStates[i] = keyboardButtonStates[i];
-				short keyState;
-				if (win32OSGetKeyState != null) {
-					keyState = (Short) win32OSGetKeyState.invoke(null, i);
-				} else {
-					keyState = (short) user32.getMethod("GetAsyncKeyState", int.class).invoke(user32.getField("INSTANCE").get(null), i);
-				}
-				boolean pressed = active && ((keyState & 0x8000) == 0x8000 || ((keyState & 0x1) == 0x1));
-				if (!keyboardButtonStates[i]) {
-					if (pressed) {
-						keyboardButtonStates[i] = true;
-						keyboardButtonHoldTimes[i] = 0;
-						keyboardButtonDownTimes[i] = now;
-//                        onKeyDown(i);
-					}
-				} else if (!pressed) {
-					keyboardButtonStates[i] = false;
-					keyboardButtonHoldTimes[i] = 0;
-					screen.onKeyUp(convertKey(i), shell);
-				}
-				if (lastKeyboardButtonStates[i] && pressed && now - keyboardButtonDownTimes[i] >= 460) {
-					if (keyboardButtonHoldTimes[i] == 0 || keyboardButtonDownTimes[i] > keyboardButtonHoldTimes[i]) {
-						keyboardButtonHoldTimes[i] = now;
-					}
-					if (now - keyboardButtonHoldTimes[i] >= 40) {
-						keyboardButtonHoldTimes[i] = now;
-//                        onKeyHeld(i);
-					}
-				}
-			}
+			boolean mainScreen = shell == screen.getShell();
+			keyboard.poll(active, keyStateReader, mainScreen ? MAIN_KEYS : M3G_KEYS,
+					key -> screen.onKeyUp(mainScreen ? convertKey(key) : convertM3GKey(key), shell));
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
 	}
 
-	private int convertKey(int n) {
+	static boolean[] supportedKeys(boolean m3g) {
+		boolean[] keys = new boolean[256];
+		for (int i = 0; i < keys.length; i++) keys[i] = (m3g ? convertM3GKey(i) : convertKey(i)) > 0;
+		return keys;
+	}
+
+	static int convertM3GKey(int key) {
+		switch (key) {
+			case 16: return SWT.SHIFT;
+			case 17: return SWT.CONTROL;
+			case 37: return SWT.ARROW_LEFT;
+			case 38: return SWT.ARROW_UP;
+			case 39: return SWT.ARROW_RIGHT;
+			case 40: return SWT.ARROW_DOWN;
+			case 'W': case 'A': case 'S': case 'D': return key + ('a' - 'A');
+			default: return -1;
+		}
+	}
+
+	private static int convertKey(int n) {
 		if (n <= 7) return -1;
 		if (n >= 14 && n <= 31) return -1;
 		if (n >= 91 && n <= 95) return -1;
