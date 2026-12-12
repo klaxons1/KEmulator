@@ -94,7 +94,7 @@ rm -r build/KEmulator_jar
 mkdir build/KEmulator_x64_jar
 cp -r build/base/* build/KEmulator_x64_jar/
 cp -r build/x64/* build/KEmulator_x64_jar/
-cp -r build/m3g_lwjgl/* build/KEmulator_x64_jar/
+# Keep the M3G backend external so the x64 platform can select Swerve or LWJGL.
 cp -r src/res/* build/KEmulator_x64_jar/
 cp src/media/emulator/javazoom/jl/decoder/*.ser build/KEmulator_x64_jar/emulator/javazoom/jl/decoder/
 cd build/KEmulator_x64_jar || exit 1

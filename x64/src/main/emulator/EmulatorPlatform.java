@@ -31,7 +31,24 @@ public class EmulatorPlatform implements IEmulatorPlatform {
 		loadLWJGLNatives();
 	}
 
-	public void loadLibrary(String name) {
+	private boolean swerveLibraryLoading;
+	private boolean swerveLibraryLoaded;
+
+	public synchronized void loadLibrary(String name) {
+		String arch = System.getProperty("os.arch", "").toLowerCase();
+		boolean x64 = "amd64".equals(arch) || "x86_64".equals(arch);
+		if (!x64 || !(Utils.win || Utils.linux) || !"jsr184client".equals(name)
+				|| swerveLibraryLoaded || swerveLibraryLoading) {
+			return;
+		}
+		swerveLibraryLoading = true;
+		try {
+			String fileName = Utils.win ? "jsr184client_x64.dll" : "libjsr184client-linux64.so";
+			System.load(new File(Emulator.getAbsolutePath(), fileName).getAbsolutePath());
+			swerveLibraryLoaded = true;
+		} finally {
+			swerveLibraryLoading = false;
+		}
 	}
 
 	public boolean supportsMascotCapsule() {
@@ -60,8 +77,7 @@ public class EmulatorPlatform implements IEmulatorPlatform {
 			} catch (Throwable ignored) {
 			}
 			if (!m3gLoaded) {
-				// TODO
-				addToClassPath("m3g_lwjgl.jar");
+				addToClassPath(Settings.g3d == 0 ? "m3g_swerve.jar" : "m3g_lwjgl.jar");
 			}
 		}
 

@@ -632,8 +632,11 @@ public class Emulator implements Runnable {
 			else
 				Emulator.emulatorimpl = new SWTFrontend();
 			parseLaunchArgs(args);
-			// Force m3g engine to LWJGL in x64 build
-			if (platform.isMultiplatform()) Settings.g3d = 1;
+			// Swerve native binaries are available for Windows and Linux x64 only.
+			String nativeArch = System.getProperty("os.arch", "").toLowerCase();
+			boolean swerveAvailable = (Utils.win || Utils.linux)
+					&& ("amd64".equals(nativeArch) || "x86_64".equals(nativeArch));
+			if (platform.isMultiplatform() && !swerveAvailable) Settings.g3d = 1;
 
 			platform.load3D();
 			Controllers.refresh(true);
