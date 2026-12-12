@@ -128,6 +128,10 @@
 # 3D
 -keep class emulator.graphics3D.** { public protected *; }
 -keep class emulator.graphics3D.IGraphics3D { *; }
+-keep interface emulator.IEmulatorPlatform { *; }
+-keep class emulator.Emulator {
+    public static emulator.IEmulatorPlatform getPlatform();
+}
 
 # Build system
 -keep class emulator.ui.swt.devutils.ClasspathEntry { *; }
