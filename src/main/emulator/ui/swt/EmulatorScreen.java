@@ -1274,7 +1274,7 @@ public final class EmulatorScreen implements
 		swerve3dMenuItem = new MenuItem(menuM3GEngine, SWT.RADIO);
 		swerve3dMenuItem.setText("Swerve");
 		swerve3dMenuItem.setSelection(Settings.g3d == 0);
-		swerve3dMenuItem.setEnabled(!Emulator.isMultiplatform());
+		String nativeArch = System.getProperty("os.arch", "").toLowerCase(Locale.ROOT); boolean swerveAvailable = (Utils.win || Utils.linux)         && ("amd64".equals(nativeArch) || "x86_64".equals(nativeArch)); swerve3dMenuItem.setEnabled(!Emulator.isMultiplatform() || swerveAvailable);
 		swerve3dMenuItem.addSelectionListener(this);
 
 		final MenuItem engineM3DGroup;
