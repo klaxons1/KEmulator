@@ -29,6 +29,7 @@ mkdir build/kemnnx64/uei
 cd home || exit 1
 
 cp ./*.dll ../build/kemnnmod/
+rm -f ../build/kemnnmod/jsr184client_x64.dll
 cp lang/* ../build/kemnnmod/lang/
 cp sensorsimulator.jar ../build/kemnnmod/
 cp m3g_lwjgl.jar ../build/kemnnmod/
@@ -51,9 +52,12 @@ cd ../../home || exit 1
 
 cp lang/* ../build/kemnnx64/lang/
 cp sensorsimulator.jar ../build/kemnnx64/
+cp m3g_lwjgl.jar m3g_swerve.jar ../build/kemnnx64/ || exit 1
+cp jsr184client_x64.dll ../build/kemnnx64/ || exit 1
 cp lwjgl*.jar ../build/kemnnx64/
 cp swt*.jar ../build/kemnnx64/
-cp lib* ../build/kemnnx64/
+cp lib* ../build/kemnnx64/ || exit 1
+test -f ../build/kemnnx64/libjsr184client-linux64.so || exit 1
 cp jinput* ../build/kemnnx64/
 cp micro3d_sw.jar ../build/kemnnx64/
 cp micro3d_gl.jar ../build/kemnnx64/

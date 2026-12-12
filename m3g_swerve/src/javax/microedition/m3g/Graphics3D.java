@@ -91,6 +91,7 @@ public class Graphics3D {
     }
 
     private void bindTarget(Graphics var1) {
+        ensureCapabilities();
         this.clipX = (Helpers.getTranslateX(var1) + Helpers.getClipX(var1));
         this.clipY = (Helpers.getTranslateY(var1) + Helpers.getClipY(var1));
         this.clipWidth = Helpers.getClipWidth(var1);
@@ -120,6 +121,7 @@ public class Graphics3D {
     }
 
     public synchronized void setViewport(int var1, int var2, int var3, int var4) {
+        ensureCapabilities();
         if ((var3 > 0) && (var3 <= maxViewportWidth) && (var4 > 0) && (var4 <= maxViewportHeight)) {
             this.viewportX = var1;
             this.viewportY = var2;
@@ -235,6 +237,7 @@ public class Graphics3D {
     }
 
     public static final synchronized Hashtable getProperties() {
+        ensureCapabilities();
         Hashtable var0;
         (var0 = new Hashtable()).put("supportAntialiasing", new Boolean(getCapability(0) == 1));
         var0.put("supportTrueColor", new Boolean(getCapability(1) == 1));
@@ -277,8 +280,18 @@ public class Graphics3D {
     }
 
     private static Graphics3D instance = null;
-    private static int maxViewportWidth = getCapability(12);
-    private static int maxViewportHeight = getCapability(13);
+    private static int maxViewportWidth;
+    private static int maxViewportHeight;
+    private static boolean capabilitiesInitialized;
+
+    private static synchronized void ensureCapabilities() {
+        if (!capabilitiesInitialized) {
+            maxViewportWidth = getCapability(12);
+            maxViewportHeight = getCapability(13);
+            capabilitiesInitialized = true;
+        }
+    }
+
     int swerveHandle;
     public static final int ANTIALIAS = 2;
     public static final int DITHER = 4;

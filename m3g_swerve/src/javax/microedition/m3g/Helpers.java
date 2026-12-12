@@ -59,9 +59,12 @@ class Helpers {
     }
 
     static void releaseTarget(final Graphics3D graphics3D, final Graphics graphics) {
+        releaseTargetNative(graphics3D);
         graphics.getImage().setData(Helpers.pixels);
         Helpers.pixels = null;
     }
+
+    private static native void releaseTargetNative(final Graphics3D graphics3D);
 
     private static native void bindTarget(final Graphics3D p0, final int p1, final int p2, final int[] p3, final int p4, final int p5, final int p6, final int p7);
 

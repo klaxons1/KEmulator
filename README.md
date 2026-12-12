@@ -45,9 +45,23 @@ Operating system:
 Graphics card:
 - OpenGL 1.3 support
 
-### Limitations of multi-platform build (win32 only features)
+### Multi-platform build limitations
 - No SMAF support
-- No Swerve M3G engine
+- Swerve M3G is available on Windows and Linux x86_64; other platforms use the LWJGL backend.
+
+### Swerve native bridge
+The multi-platform package includes the Swerve JNI library for Windows x86_64 (`home/jsr184client_x64.dll`) and Linux x86_64 (`home/libjsr184client-linux64.so`). Select Swerve in the 3D engine setting to use it; LWJGL remains the default. The legacy 32-bit Windows library remains `home/jsr184client.dll` and is not overwritten by the x64 build.
+
+The native sources and CMake project are under `m3g_swerve/native`. A Linux x86_64 build can be reproduced with CMake (zlib/libpng are fetched when system packages are unavailable):
+
+```sh
+cmake -S m3g_swerve/native/swerve -B build/swerve-linux64 \
+  -DCMAKE_BUILD_TYPE=Release -DSWV_FETCH_DEPENDENCIES=ON -DJBED_FETCH_LIBPNG=ON
+cmake --build build/swerve-linux64 --parallel
+cp build/swerve-linux64/libjsr184client.so home/libjsr184client-linux64.so
+```
+
+For a Windows x86_64 build, configure the same CMake project with an x86_64 Windows toolchain and copy its `jsr184client.dll` output to `home/jsr184client_x64.dll`. `release.sh` packages the Linux `.so` and Windows x64 DLL in the multi-platform release while keeping the x86 DLL out of the 32-bit package.
 
 ## Building in IntelliJ IDEA
 
